@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #0F0A05;
+  --surface: #1A120A;
+  --surface-raised: #241A10;
+  --border: #3D2A15;
+  --paper: #F4E4C1;
+  --deep-red: #8B1A1A;
+  --gold: #D4A853;
+  --gold-glow: rgba(212, 168, 83, 0.1);
+  --ink: #F4E4C1;
+  --ink-muted: #A09080;
+  --font-display: var(--font-lora), "Lora", Georgia, serif;
+  --font-body: var(--font-crimson), "Crimson Text", Georgia, serif;
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--deep-red); color: var(--paper); }
+
+/* ── Document Card ── */
+.doc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.25s;
+  position: relative;
+}
+.doc-card:hover {
+  border-color: var(--gold);
+  background: var(--surface-raised);
+}
+.doc-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--deep-red), var(--gold), transparent);
+  border-radius: 12px 12px 0 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.doc-card:hover::before { opacity: 1; }
+
+/* ── Heritage Border ── */
+.heritage-border {
+  border: 1px solid var(--border);
+  position: relative;
+}
+.heritage-border::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(212, 168, 83, 0.15);
+  pointer-events: none;
+}
+
+/* ── Stamp Badge ── */
+.stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  background: var(--gold-glow);
+}
+
+/* ── Gold Rule ── */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  width: 100%;
+}
+
+/* ── Button ── */
+.btn-heritage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-heritage:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+.btn-heritage-primary {
+  background: var(--deep-red);
+  border-color: var(--deep-red);
+  color: var(--paper);
+}
+.btn-heritage-primary:hover {
+  background: #A01E1E;
+}
+
+/* ── Input ── */
+.input-heritage {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input-heritage:focus { border-color: var(--gold); }
+.input-heritage::placeholder { color: var(--ink-muted); }
