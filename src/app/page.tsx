@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type ComponentType } from "react";
-import {
-  Briefcase, FilePenLine, FileSignature, FileText,
-  Mail, NotebookPen, ScrollText, Shield, Search, Sparkles,
-} from "lucide-react";
+import { Briefcase, FilePenLine, FileSignature, FileText, Mail, NotebookPen, ScrollText, Shield, Search, Sparkles } from "@/components/icons";
 import { templates } from "@/lib/templates";
 
 const icons: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -31,15 +28,15 @@ export default function HomePage() {
         <span className="heritage-pill">
           <Sparkles size={12} /> Template Surat Resmi Indonesia
         </span>
-        <h1
-          className="text-3xl font-bold leading-tight tracking-tight text-[#3C2415] sm:text-4xl"
+        <h2
+          className="text-3xl font-bold leading-tight tracking-tight text-[#F4E4C1] sm:text-4xl"
           style={{ fontFamily: "var(--font-lora)" }}
         >
           Surat resmi yang{" "}
-          <span style={{ fontStyle: "italic", color: "#8B1A1A" }}>berwibawa</span>
+          <span style={{ fontStyle: "italic", color: "#D4A853" }}>berwibawa</span>
           , dibuat dalam hitungan menit
-        </h1>
-        <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#6B5540]">
+        </h2>
+        <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#A09080]">
           Pilih template, isi data, lihat pratinjau, lalu simpan atau ekspor. Dari surat kuasa
           hingga perjanjian kerja — semua tersedia dengan format sesuai standar Indonesia.
         </p>
@@ -86,7 +83,7 @@ export default function HomePage() {
                 </span>
                 <Link
                   href={`/builder/${template.id}`}
-                  className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#8B1A1A] px-4 py-2 text-xs font-bold text-[#F4E4C1] transition-all hover:bg-[#6B1515] hover:shadow-md"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#8B1A1A] px-4 py-2 text-xs font-bold text-[#F4E4C1] transition-all hover:bg-[color-mix(in_srgb,#8B1A1A_80%,black)] hover:shadow-md"
                 >
                   Pakai Template
                   <ScrollText size={12} />

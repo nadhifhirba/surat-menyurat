@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Lora, Crimson_Text } from "next/font/google";
-import { ScrollText } from "lucide-react";
+import { ScrollText } from "@/components/icons";
 import "./globals.css";
 
 const lora = Lora({
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   description: "Buat surat resmi Indonesia dengan template yang elegan dan berwibawa.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0F0A05",
+};
+
 const navItems = [
   { href: "/", label: "Beranda" },
   { href: "/saved", label: "Tersimpan" },
@@ -29,8 +35,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`${lora.variable} ${crimson.variable}`}>
+        <a href="#content" className="skip-link">
+          Lewati ke konten utama
+        </a>
         <div className="batik-bg min-h-screen">
-          <header className="sticky top-0 z-40 border-b border-[#D4C4A8] bg-[#F9F0DD]/95 backdrop-blur-md">
+          <header className="sticky top-0 z-40 border-b border-[#D4C4A8] bg-[#F4E4C1] backdrop-blur-md">
             <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
               <Link href="/" className="flex items-center gap-3">
                 <div className="stamp shrink-0" style={{ width: 36, height: 36, fontSize: 6 }}>
@@ -40,12 +49,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                   <h1 className="text-base font-bold tracking-tight text-[#3C2415]" style={{ fontFamily: "var(--font-lora)" }}>
                     Surat Menyurat
                   </h1>
-                  <p className="text-[10px] text-[#A09080] uppercase tracking-[0.12em]">
+                  <p className="text-[10px] text-[#6B5540] uppercase tracking-[0.12em]">
                     Template Surat Resmi
                   </p>
                 </div>
               </Link>
-              <nav className="flex items-center gap-1">
+              <nav aria-label="Navigasi utama" className="flex items-center gap-1">
                 {navItems.map((item) => (
                   <Link
                     key={item.href}
@@ -58,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               </nav>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+          <main id="content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 outline-none">{children}</main>
           <footer className="border-t border-[#D4C4A8] py-6 text-center text-[11px] text-[#A09080]">
             Surat Menyurat · Arsip Digital Surat Resmi Indonesia · 2026
           </footer>

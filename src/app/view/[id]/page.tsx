@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Download, Printer, Pencil } from "lucide-react";
+import { ArrowLeft, Copy, Download, Printer, Pencil } from "@/components/icons";
 import { jsPDF } from "jspdf";
 import { buildLetterModel, cleanText, formatDateLine } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
@@ -18,11 +18,12 @@ function wrapText(doc: jsPDF, text: string, x: number, y: number, maxWidth: numb
   return y;
 }
 
-export default function ViewPage({ params }: { params: { id: string } }) {
+export default function ViewPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const router = useRouter();
   const documents = useDocumentStore((state) => state.documents);
   const addDocument = useDocumentStore((state) => state.addDocument);
-  const document = documents.find((item) => item.id === params.id) ?? null;
+  const document = documents.find((item) => item.id === id) ?? null;
   const template = getTemplateById(document?.templateId ?? "");
 
   const model = useMemo(() => buildLetterModel(template, document?.fields ?? {}), [template, document]);
@@ -134,7 +135,7 @@ export default function ViewPage({ params }: { params: { id: string } }) {
 
   if (!document) {
     return (
-      <main className="page">
+      <div className="page">
         <div className="panel">
           <div className="empty-state">Dokumen tidak ditemukan.</div>
           <div style={{ marginTop: 16 }}>
@@ -144,12 +145,12 @@ export default function ViewPage({ params }: { params: { id: string } }) {
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="page">
+    <div className="page">
       <div className="toolbar hidden-print" style={{ marginBottom: 12 }}>
         <Link href="/saved" className="button-ghost">
           <ArrowLeft size={16} />
@@ -178,9 +179,9 @@ export default function ViewPage({ params }: { params: { id: string } }) {
 
       <section className="hero" style={{ paddingTop: 0 }}>
         <div className="pill">Dokumen tersimpan</div>
-        <h1 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
+        <h2 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
           {document.templateName}
-        </h1>
+        </h2>
         <p className="hero-copy">Siap diekspor, disalin, dicetak, atau dibuka untuk diedit kembali.</p>
       </section>
 
@@ -242,6 +243,6 @@ export default function ViewPage({ params }: { params: { id: string } }) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

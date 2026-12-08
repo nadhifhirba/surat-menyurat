@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Pencil, Trash2, Eye, FileText } from "lucide-react";
+import { Copy, Pencil, Trash2, Eye, FileText } from "@/components/icons";
 import { cloneFields } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
@@ -28,18 +28,18 @@ export default function SavedPage() {
   };
 
   return (
-    <main className="page">
+    <div className="page">
       <section className="hero">
         <div className="pill">Daftar dokumen tersimpan</div>
-        <h1 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
+        <h2 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
           Surat yang sudah dibuat
-        </h1>
+        </h2>
         <p className="hero-copy">Kelola dokumen Anda di sini. Edit isi, gandakan untuk versi baru, atau hapus yang tidak diperlukan.</p>
       </section>
 
       {sorted.length === 0 ? (
         <div className="empty-state">
-          <FileText size={28} style={{ margin: "0 auto 0.75rem", color: "#ff6b00" }} />
+          <FileText size={28} style={{ margin: "0 auto 0.75rem", color: "var(--gold)" }} />
           <p>Belum ada dokumen tersimpan.</p>
           <Link href="/" className="button">
             Mulai dari Template
@@ -83,6 +83,6 @@ export default function SavedPage() {
           })}
         </div>
       )}
-    </main>
+    </div>
   );
 }
