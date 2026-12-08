@@ -34,12 +34,12 @@ export function formatDateLine(place: string, dateString?: string) {
   return `${cleanText(place) || "…"}, ${formatted}`;
 }
 
-export function generateLetterNumber(templateId: string, fields: Record<string, string>) {
+export function generateLetterNumber(template: TemplateDefinition | null, fields: Record<string, string>) {
   const number = cleanText(fields.nomor);
   if (number) return number;
   const date = fields.tanggal ? new Date(`${fields.tanggal}T00:00:00`) : new Date();
   const month = romanMonths[date.getMonth()];
-  return `001/${templateId.toUpperCase().replace(/-/g, "/")}/${month}/${date.getFullYear()}`;
+  return `001/${template?.kode ?? "SM"}/${month}/${date.getFullYear()}`;
 }
 
 export type LetterModel = {
@@ -74,7 +74,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
     };
   }
 
-  const letterNumber = generateLetterNumber(template.id, fields);
+  const letterNumber = generateLetterNumber(template, fields);
   const dateLine = formatDateLine(fields.tempat, fields.tanggal);
 
   switch (template.id) {
@@ -146,7 +146,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
           `Departemen: ${value(fields, "departemen")}`,
           `Tanggal Masuk: ${formatDate(fields.tanggal_masuk)}`,
         ],
-        closing: "Surat ini dibuat untuk dipergunakan sebagaimana mestinya.",
+        closing: "Keterangan ini kami berikan untuk keperluan yang bersangkutan, bukan sebagai jaminan apa pun.",
         signatureName: value(fields, "nama_pimpinan"),
         signatureRole: value(fields, "jabatan_pimpinan"),
       };
@@ -170,7 +170,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         bullets: [`Tanggal Efektif: ${formatDate(fields.tanggal_efektif)}`],
         closing: "Demikian surat ini saya buat dengan penuh pertimbangan dan kesadaran.",
         signatureName: value(fields, "nama"),
-        signatureRole: "Hormat Saya",
+        signatureRole: "Yang Mengundurkan Diri",
       };
     case "surat-permohonan":
       return {
@@ -247,7 +247,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         ],
         closing: "Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.",
         signatureName: value(fields, "nama"),
-        signatureRole: "Hormat Saya",
+        signatureRole: "Pelamar",
       };
     case "surat-izin":
       return {
@@ -255,7 +255,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         dateLine,
         subject: "Surat Izin",
         paragraphs: [
-          `Saya yang bertanda tangan di bawah ini bermaksud mengajukan izin kepada ${value(fields, "instansi")} untuk ${value(fields, "keperluan")}.`,
+          `Bersama surat ini saya mengajukan izin kepada ${value(fields, "instansi")} untuk ${value(fields, "keperluan")}.`,
           `Izin berlaku mulai ${formatDate(fields.tanggal_mulai)} sampai ${formatDate(fields.tanggal_selesai)} dengan alasan ${value(fields, "alasan")}.`,
           "Demikian permohonan izin ini saya sampaikan untuk dapat dimaklumi.",
         ],

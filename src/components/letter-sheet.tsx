@@ -9,6 +9,11 @@ type LetterSheetProps = {
   titleAs?: "h1" | "h2";
 };
 
+function Filled({ value }: { value: string }) {
+  if (value !== "…") return <>{value}</>;
+  return <span className="sheet__fill">{value}</span>;
+}
+
 export default function LetterSheet({
   template,
   model,
@@ -45,19 +50,27 @@ export default function LetterSheet({
       <dl className="sheet__meta">
         <div>
           <dt>Lampiran</dt>
-          <dd>{attachment}</dd>
+          <dd>
+            <Filled value={attachment} />
+          </dd>
         </div>
         <div>
           <dt>Perihal</dt>
-          <dd>{model.subject}</dd>
+          <dd>
+            <Filled value={model.subject} />
+          </dd>
         </div>
         <div>
           <dt>Tempat, tanggal</dt>
-          <dd>{model.dateLine}</dd>
+          <dd>
+            <Filled value={model.dateLine} />
+          </dd>
         </div>
         <div className="sheet__meta-wide">
           <dt>Alamat</dt>
-          <dd>{address}</dd>
+          <dd>
+            <Filled value={address} />
+          </dd>
         </div>
       </dl>
 
@@ -72,7 +85,9 @@ export default function LetterSheet({
           {model.details.map((item, index) => (
             <div key={`${item.label}-${index}`}>
               <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
+              <dd>
+                <Filled value={item.value} />
+              </dd>
             </div>
           ))}
         </dl>

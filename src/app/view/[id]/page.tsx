@@ -166,7 +166,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
     copyState === "ok" ? "Tersalin" : copyState === "fail" ? "Gagal menyalin" : "Salin teks";
 
   return (
-    <div>
+    <div className="view-page">
       <div className="bar">
         <Link href="/saved" className="btn btn--quiet btn--sm">
           Arsip
@@ -215,9 +215,15 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         </div>
         <div>
           <dt>ID dokumen</dt>
-          <dd>{document.id}</dd>
+          <dd className="record__id">{document.id}</dd>
         </div>
       </dl>
+
+      <div className="export-dock">
+        <button type="button" className="btn btn--primary" onClick={handlePdf}>
+          Ekspor PDF
+        </button>
+      </div>
     </div>
   );
 }

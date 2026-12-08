@@ -8,11 +8,15 @@ export type TemplateField = {
   placeholder?: string;
 };
 
+export type TemplateTone = "ikatan" | "permohonan" | "keterangan";
+
 export type TemplateDefinition = {
   id: string;
   title: string;
   description: string;
   icon: string;
+  kode: string;
+  tone: TemplateTone;
   fields: TemplateField[];
 };
 
@@ -22,8 +26,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Kuasa",
     description: "Mewakilkan pengambilan dokumen, transaksi, atau urusan administrasi.",
     icon: "Shield",
+    kode: "SK",
+    tone: "ikatan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "001/SK/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "042/SK/XI/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Jakarta" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama_pemberi_kuasa", label: "Nama Pemberi Kuasa", type: "text", required: true },
@@ -40,8 +46,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Pernyataan",
     description: "Pernyataan benar atas data, komitmen, atau kesanggupan Anda.",
     icon: "FileText",
+    kode: "SP",
+    tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "002/SP/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "017/SP/IX/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Bandung" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -58,8 +66,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Keterangan Kerja",
     description: "Keterangan resmi perusahaan soal jabatan dan masa kerja.",
     icon: "Briefcase",
+    kode: "SKK",
+    tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "003/SKK/HRD/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "HRD/118/X/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Surabaya" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama_karyawan", label: "Nama Karyawan", type: "text", required: true },
@@ -79,8 +89,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Pengunduran Diri",
     description: "Pengunduran diri dari jabatan, dengan tanggal efektif dan alasan.",
     icon: "FilePenLine",
+    kode: "SPD",
+    tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "004/SPD/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "037/SPD/XII/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Yogyakarta" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -97,8 +109,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Permohonan",
     description: "Permohonan izin, bantuan, atau fasilitas ke instansi.",
     icon: "NotebookPen",
+    kode: "SPM",
+    tone: "permohonan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "005/SPM/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "214/SPM/VIII/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Medan" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Pemohon", type: "text", required: true },
@@ -115,8 +129,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Perjanjian Sewa",
     description: "Sewa rumah, ruko, atau kendaraan dengan ketentuan lengkap.",
     icon: "FileSignature",
+    kode: "SPS",
+    tone: "ikatan",
     fields: [
-      { key: "nomor", label: "Nomor Perjanjian", type: "text", required: true, placeholder: "006/SPS/SM/2026" },
+      { key: "nomor", label: "Nomor Perjanjian", type: "text", required: true, placeholder: "009/PKS/X/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Semarang" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama_pemilik", label: "Nama Pemilik", type: "text", required: true },
@@ -138,8 +154,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Lamaran Kerja",
     description: "Lamaran kerja dengan data diri, posisi, dan daftar lampiran.",
     icon: "Mail",
+    kode: "SLK",
+    tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "007/SLK/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "012/SLK/IX/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Denpasar" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -159,8 +177,10 @@ export const templates: TemplateDefinition[] = [
     title: "Surat Izin",
     description: "Izin tidak masuk kerja, sekolah, atau kegiatan tertentu.",
     icon: "ScrollText",
+    kode: "SI",
+    tone: "permohonan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "008/SI/SM/2026" },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "055/SI/XI/2026" },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Bogor" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Pemohon", type: "text", required: true },

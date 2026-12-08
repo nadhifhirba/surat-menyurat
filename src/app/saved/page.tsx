@@ -1,11 +1,33 @@
 "use client";
 
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { buildLetterModel, cloneFields } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
+import {
+  Briefcase,
+  FilePenLine,
+  FileSignature,
+  FileText,
+  Mail,
+  NotebookPen,
+  ScrollText,
+  Shield,
+} from "@/components/icons";
+
+const markByIcon: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  Shield,
+  FileText,
+  Briefcase,
+  FilePenLine,
+  NotebookPen,
+  FileSignature,
+  Mail,
+  ScrollText,
+};
 
 export default function SavedPage() {
   const router = useRouter();
@@ -53,20 +75,31 @@ export default function SavedPage() {
         <>
           <div className="archive__head">
             <span>{sorted.length} surat tersimpan</span>
-            <span>Terbaru di atas</span>
+            <span className="archive__sort">Terbaru di atas</span>
           </div>
           <ul className="archive__list">
             {sorted.map((document) => {
               const template = getTemplateById(document.templateId);
               const model = buildLetterModel(template, document.fields);
+              const Mark = template ? markByIcon[template.icon] : null;
               return (
-                <li className="entry" key={document.id}>
-                  <div>
+                <li
+                  className="entry"
+                  data-tone={template?.tone ?? "keterangan"}
+                  key={document.id}
+                >
+                  <span className="entry__mark" aria-hidden="true">
+                    {Mark ? <Mark size={18} strokeWidth={1.75} /> : null}
+                  </span>
+                  <div className="entry__main">
                     <p className="entry__meta">
-                      {new Date(document.createdAt).toLocaleString("id-ID", {
-                        dateStyle: "long",
-                        timeStyle: "short",
-                      })}
+                      <span className="entry__code">{template?.kode ?? "SM"}</span>
+                      <span>
+                        {new Date(document.createdAt).toLocaleString("id-ID", {
+                          dateStyle: "long",
+                          timeStyle: "short",
+                        })}
+                      </span>
                     </p>
                     <h2 className="entry__title">{template?.title ?? document.templateName}</h2>
                     <p className="entry__sub">

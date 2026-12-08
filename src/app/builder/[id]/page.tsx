@@ -135,19 +135,32 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
               {requiredCount} wajib dari {template.fields.length}
             </p>
           </div>
+          <p className="blangko__legend">
+            <span className="blangko__legend-mark" aria-hidden="true">
+              *
+            </span>
+            wajib diisi. Bidang lain boleh dikosongkan.
+          </p>
 
           <div className="blangko__fields">
             {template.fields.map((field) => (
               <div className="field" key={field.key}>
                 <label className="field__label" htmlFor={`f-${field.key}`}>
-                  <span>{field.label}</span>
-                  <span className="field__req">{field.required ? "wajib" : "opsional"}</span>
+                  <span className="field__name">
+                    {field.label}
+                    {field.required ? (
+                      <span className="field__req" aria-hidden="true">
+                        *
+                      </span>
+                    ) : null}
+                  </span>
                 </label>
                 {field.type === "textarea" ? (
                   <textarea
                     id={`f-${field.key}`}
                     className="field__input field__area"
                     placeholder={field.placeholder ?? field.label}
+                    aria-required={field.required || undefined}
                     value={fields[field.key] ?? ""}
                     onChange={(event) => handleChange(field.key, event.target.value)}
                   />
@@ -157,6 +170,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                     className="field__input"
                     type={field.type}
                     placeholder={field.placeholder ?? field.label}
+                    aria-required={field.required || undefined}
                     value={fields[field.key] ?? ""}
                     onChange={(event) => handleChange(field.key, event.target.value)}
                     autoComplete="off"
