@@ -20,7 +20,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-kuasa",
     title: "Surat Kuasa",
-    description: "Template kuasa resmi untuk mewakilkan urusan administrasi, pengambilan dokumen, atau transaksi.",
+    description: "Mewakilkan pengambilan dokumen, transaksi, atau urusan administrasi.",
     icon: "Shield",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "001/SK/SM/2026" },
@@ -38,7 +38,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-pernyataan",
     title: "Surat Pernyataan",
-    description: "Pernyataan resmi berisi komitmen, kebenaran data, atau kesanggupan tertentu.",
+    description: "Pernyataan benar atas data, komitmen, atau kesanggupan Anda.",
     icon: "FileText",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "002/SP/SM/2026" },
@@ -56,7 +56,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-keterangan-kerja",
     title: "Surat Keterangan Kerja",
-    description: "Surat keterangan resmi dari perusahaan tentang status, jabatan, dan masa kerja karyawan.",
+    description: "Keterangan resmi perusahaan soal jabatan dan masa kerja.",
     icon: "Briefcase",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "003/SKK/HRD/2026" },
@@ -77,7 +77,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-pengunduran-diri",
     title: "Surat Pengunduran Diri",
-    description: "Surat resmi untuk menyatakan pengunduran diri dari pekerjaan atau jabatan tertentu.",
+    description: "Pengunduran diri dari jabatan, dengan tanggal efektif dan alasan.",
     icon: "FilePenLine",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "004/SPD/SM/2026" },
@@ -95,7 +95,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-permohonan",
     title: "Surat Permohonan",
-    description: "Permohonan formal untuk izin, bantuan, fasilitas, atau layanan administrasi.",
+    description: "Permohonan izin, bantuan, atau fasilitas ke instansi.",
     icon: "NotebookPen",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "005/SPM/SM/2026" },
@@ -113,7 +113,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-perjanjian-sewa",
     title: "Surat Perjanjian Sewa",
-    description: "Perjanjian sewa-menyewa rumah, ruko, kendaraan, atau barang dengan ketentuan lengkap.",
+    description: "Sewa rumah, ruko, atau kendaraan dengan ketentuan lengkap.",
     icon: "FileSignature",
     fields: [
       { key: "nomor", label: "Nomor Perjanjian", type: "text", required: true, placeholder: "006/SPS/SM/2026" },
@@ -136,7 +136,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-lamaran-kerja",
     title: "Surat Lamaran Kerja",
-    description: "Surat lamaran kerja profesional dengan data diri, posisi, dan daftar lampiran.",
+    description: "Lamaran kerja dengan data diri, posisi, dan daftar lampiran.",
     icon: "Mail",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "007/SLK/SM/2026" },
@@ -157,7 +157,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-izin",
     title: "Surat Izin",
-    description: "Surat izin resmi untuk tidak hadir bekerja, sekolah, atau mengikuti kegiatan tertentu.",
+    description: "Izin tidak masuk kerja, sekolah, atau kegiatan tertentu.",
     icon: "ScrollText",
     fields: [
       { key: "nomor", label: "Nomor Surat", type: "text", required: true, placeholder: "008/SI/SM/2026" },

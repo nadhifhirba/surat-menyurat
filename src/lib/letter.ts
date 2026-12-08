@@ -23,7 +23,7 @@ export function cleanText(value: string | undefined) {
 }
 
 export function formatDate(dateString?: string) {
-  if (!dateString) return "...";
+  if (!dateString) return "…";
   const date = new Date(`${dateString}T00:00:00`);
   if (Number.isNaN(date.getTime())) return dateString;
   return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
@@ -31,7 +31,7 @@ export function formatDate(dateString?: string) {
 
 export function formatDateLine(place: string, dateString?: string) {
   const formatted = formatDate(dateString);
-  return `${cleanText(place) || "..."}, ${formatted}`;
+  return `${cleanText(place) || "…"}, ${formatted}`;
 }
 
 export function generateLetterNumber(templateId: string, fields: Record<string, string>) {
@@ -54,7 +54,7 @@ export type LetterModel = {
   signatureRole: string;
 };
 
-function value(fields: Record<string, string>, key: string, fallback = "...") {
+function value(fields: Record<string, string>, key: string, fallback = "…") {
   const raw = cleanText(fields[key]);
   return raw || fallback;
 }

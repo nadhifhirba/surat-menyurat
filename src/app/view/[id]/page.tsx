@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { use, useMemo } from "react";
+import { use, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Download, Printer, Pencil } from "@/components/icons";
 import { jsPDF } from "jspdf";
 import { buildLetterModel, cleanText, formatDateLine } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
+import LetterSheet from "@/components/letter-sheet";
 
 function wrapText(doc: jsPDF, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
   const lines = doc.splitTextToSize(text, maxWidth) as string[];
@@ -25,23 +25,27 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   const addDocument = useDocumentStore((state) => state.addDocument);
   const document = documents.find((item) => item.id === id) ?? null;
   const template = getTemplateById(document?.templateId ?? "");
+  const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
 
-  const model = useMemo(() => buildLetterModel(template, document?.fields ?? {}), [template, document]);
+  const model = useMemo(
+    () => buildLetterModel(template, document?.fields ?? {}),
+    [template, document],
+  );
 
   const duplicateDocument = () => {
     if (!document) return;
-    const id = addDocument({
+    const nextId = addDocument({
       templateId: document.templateId,
       templateName: `${document.templateName} (Salinan)`,
       fields: { ...document.fields },
     });
-    router.push(`/view/${id}`);
+    router.push(`/view/${nextId}`);
   };
 
   const handleCopy = async () => {
     if (!document) return;
     const plainText = [
-      "SURAT_MENYURAT",
+      "SURAT MENYURAT",
       document.templateName.toUpperCase(),
       `Nomor: ${model.letterNumber}`,
       `Perihal: ${model.subject}`,
@@ -57,7 +61,13 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
       `${model.signatureName}`,
       `${model.signatureRole}`,
     ].join("\n");
-    await navigator.clipboard.writeText(plainText);
+    try {
+      await navigator.clipboard.writeText(plainText);
+      setCopyState("ok");
+    } catch {
+      setCopyState("fail");
+    }
+    window.setTimeout(() => setCopyState("idle"), 2400);
   };
 
   const handlePdf = () => {
@@ -71,7 +81,9 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
     pdf.text("KOP SURAT / SURAT RESMI", 105, y, { align: "center" });
     y += 8;
     pdf.setFontSize(18);
-    pdf.text(template?.title.toUpperCase() ?? document.templateName.toUpperCase(), 105, y, { align: "center" });
+    pdf.text(template?.title.toUpperCase() ?? document.templateName.toUpperCase(), 105, y, {
+      align: "center",
+    });
     y += 6;
     pdf.setFont("times", "normal");
     pdf.setFontSize(11);
@@ -135,114 +147,77 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
 
   if (!document) {
     return (
-      <div className="page">
-        <div className="panel">
-          <div className="empty-state">Dokumen tidak ditemukan.</div>
-          <div style={{ marginTop: 16 }}>
-            <Link href="/saved" className="button-ghost">
-              <ArrowLeft size={16} />
-              Kembali
-            </Link>
-          </div>
+      <div>
+        <h1>Surat tidak ditemukan.</h1>
+        <div className="empty">
+          <p className="empty__text">
+            Surat ini sudah dihapus atau dibuka di peramban lain. Arsip menyimpan surat di peramban
+            tempat ia dibuat.
+          </p>
+          <Link href="/saved" className="btn btn--quiet btn--sm">
+            Buka arsip
+          </Link>
         </div>
       </div>
     );
   }
 
+  const copyLabel =
+    copyState === "ok" ? "Tersalin" : copyState === "fail" ? "Gagal menyalin" : "Salin teks";
+
   return (
-    <div className="page">
-      <div className="toolbar hidden-print" style={{ marginBottom: 12 }}>
-        <Link href="/saved" className="button-ghost">
-          <ArrowLeft size={16} />
-          Tersimpan
+    <div>
+      <div className="bar">
+        <Link href="/saved" className="btn btn--quiet btn--sm">
+          Arsip
         </Link>
-        <Link href={`/builder/${document.id}`} className="button-ghost">
-          <Pencil size={16} />
+        <Link href={`/builder/${document.id}`} className="btn btn--quiet btn--sm">
           Edit
         </Link>
-        <button className="button-ghost" onClick={duplicateDocument}>
-          <Copy size={16} />
+        <button type="button" className="btn btn--quiet btn--sm" onClick={duplicateDocument}>
           Duplikat
         </button>
-        <button className="button" onClick={handlePdf}>
-          <Download size={16} />
-          Ekspor PDF
+        <button type="button" className="btn btn--quiet btn--sm" onClick={handleCopy}>
+          {copyLabel}
         </button>
-        <button className="button-ghost" onClick={handleCopy}>
-          Salin Teks
-        </button>
-        <button className="button-ghost" onClick={() => window.print()}>
-          <Printer size={16} />
+        <button type="button" className="btn btn--quiet btn--sm" onClick={() => window.print()}>
           Cetak
+        </button>
+        <span className="bar__spacer" aria-hidden="true" />
+        <button type="button" className="btn btn--primary" onClick={handlePdf}>
+          Ekspor PDF
         </button>
       </div>
 
-      <section className="hero" style={{ paddingTop: 0 }}>
-        <div className="pill">Dokumen tersimpan</div>
-        <h2 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
-          {document.templateName}
-        </h2>
-        <p className="hero-copy">Siap diekspor, disalin, dicetak, atau dibuka untuk diedit kembali.</p>
-      </section>
+      <p className="sr-only" role="status" aria-live="polite">
+        {copyState === "ok"
+          ? "Teks surat tersalin."
+          : copyState === "fail"
+            ? "Teks surat gagal disalin."
+            : ""}
+      </p>
 
-      <section className="panel">
-        <div className="document-paper">
-          <div className="paper-topline">KOP SURAT / SURAT RESMI</div>
-          <h2 className="paper-heading">{document.templateName.toUpperCase()}</h2>
-          <p className="paper-subheading">{template?.description ?? document.templateName}</p>
-          <div className="paper-divider" />
-          <div className="paper-meta">
-            <div>
-              <strong>Nomor</strong> {model.letterNumber}
-            </div>
-            <div>
-              <strong>Perihal</strong> {model.subject}
-            </div>
-            <div>
-              <strong>Tempat/Tgl</strong> {model.dateLine}
-            </div>
-            <div>
-              <strong>ID</strong> {document.id}
-            </div>
-            <div style={{ gridColumn: "1 / -1" }}>
-              <strong>Disimpan</strong> {new Date(document.createdAt).toLocaleString("id-ID")}
-            </div>
-          </div>
-          {model.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="paper-paragraph">
-              {paragraph}
-            </p>
-          ))}
-          {model.details.length > 0 ? (
-            <div className="paper-details">
-              {model.details.map((item) => (
-                <div className="paper-detail-row" key={`${item.label}-${item.value}`}>
-                  <strong>{item.label}</strong>
-                  <span>{item.value}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-          {model.bullets.length > 0 ? (
-            <ul className="paper-bullets">
-              {model.bullets.map((bullet) => (
-                <li key={bullet} className="paper-paragraph" style={{ textAlign: "left", marginBottom: "0.35rem" }}>
-                  {bullet}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="paper-paragraph">{model.closing}</p>
-          <div className="paper-signature">
-            <div className="block">
-              <div>{formatDateLine(document.fields.tempat, document.fields.tanggal)}</div>
-              <div className="paper-sign-space" />
-              <div style={{ fontWeight: 700, textDecoration: "underline" }}>{model.signatureName}</div>
-              <div>{model.signatureRole}</div>
-            </div>
-          </div>
+      <LetterSheet titleAs="h1" template={template} model={model} fields={document.fields} />
+
+      <dl className="record">
+        <div>
+          <dt>Disimpan</dt>
+          <dd>
+            {new Date(document.createdAt).toLocaleString("id-ID", {
+              dateStyle: "long",
+              timeStyle: "short",
+            })}
+          </dd>
         </div>
-      </section>
+        <div>
+          <dt>Blangko</dt>
+          <dd>{template?.title ?? document.templateName}</dd>
+        </div>
+        <div>
+          <dt>ID dokumen</dt>
+          <dd>{document.id}</dd>
+        </div>
+      </dl>
     </div>
   );
 }

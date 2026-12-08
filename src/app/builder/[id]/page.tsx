@@ -3,16 +3,10 @@
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, FileText, Save, TabletSmartphone, ArrowLeft, Eye } from "@/components/icons";
-import { buildLetterModel, formatDateLine, cleanText } from "@/lib/letter";
+import { buildLetterModel } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById, isTemplateId } from "@/lib/templates";
-
-const mobileTabStyle = (active: boolean) => ({
-  background: active ? "rgba(255, 107, 0, 0.16)" : "rgba(255,255,255,0.04)",
-  borderColor: active ? "rgba(255, 107, 0, 0.42)" : "rgba(255,255,255,0.08)",
-  color: active ? "#fff" : "inherit",
-});
+import LetterSheet from "@/components/letter-sheet";
 
 const defaultValueForField = (key: string) => {
   const values: Record<string, string> = {
@@ -35,9 +29,9 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const addDocument = useDocumentStore((state) => state.addDocument);
   const updateDocument = useDocumentStore((state) => state.updateDocument);
   const savedDocument = documents.find((document) => document.id === id) ?? null;
-  const template = getTemplateById(savedDocument?.templateId ?? id) ?? (isTemplateId(id) ? getTemplateById(id) : null);
+  const template =
+    getTemplateById(savedDocument?.templateId ?? id) ?? (isTemplateId(id) ? getTemplateById(id) : null);
   const [activeTab, setActiveTab] = useState<"form" | "preview">("form");
-  const [isMobile, setIsMobile] = useState(false);
 
   const initialFields = useMemo(() => {
     const base: Record<string, string> = {};
@@ -55,16 +49,10 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     setSavedId(savedDocument?.id ?? "");
   }, [initialFields, savedDocument]);
 
-  useEffect(() => {
-    const updateViewport = () => setIsMobile(window.innerWidth < 768);
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    return () => window.removeEventListener("resize", updateViewport);
-  }, []);
-
   const model = useMemo(() => buildLetterModel(template, fields), [template, fields]);
 
-  const handleChange = (key: string, value: string) => setFields((prev) => ({ ...prev, [key]: value }));
+  const handleChange = (key: string, value: string) =>
+    setFields((prev) => ({ ...prev, [key]: value }));
 
   const handleSave = () => {
     if (!template) return;
@@ -78,185 +66,139 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
       return;
     }
 
-    const id = addDocument({
+    const nextId = addDocument({
       templateId: template.id,
       templateName: template.title,
       fields,
     });
-    setSavedId(id);
-    router.replace(`/view/${id}`);
+    setSavedId(nextId);
+    router.replace(`/view/${nextId}`);
   };
 
   if (!template) {
     return (
-      <div className="page">
-        <div className="panel">
-          <div className="empty-state">Template tidak ditemukan. Kembali ke beranda untuk memilih template lain.</div>
-          <div style={{ marginTop: 16 }}>
-            <Link href="/" className="button-ghost">
-              Kembali ke Beranda
-            </Link>
-          </div>
+      <div>
+        <h1>Blangko tidak ditemukan.</h1>
+        <div className="empty">
+          <p className="empty__text">Blangko ini tidak ada di daftar. Pilih surat lain dari beranda.</p>
+          <Link href="/" className="btn btn--quiet btn--sm">
+            Kembali ke blangko
+          </Link>
         </div>
       </div>
     );
   }
 
+  const requiredCount = template.fields.filter((field) => field.required).length;
+
   return (
-    <div className="page">
-      <div className="toolbar hidden-print" style={{ marginBottom: 12 }}>
-        <Link href="/" className="button-ghost">
-          <ArrowLeft size={16} />
-          Beranda
-        </Link>
-        <Link href="/saved" className="button-ghost">
-          <FileText size={16} />
-          Tersimpan
-        </Link>
-        <span className="pill">{savedDocument ? "Mode Edit" : "Mode Buat Baru"}</span>
+    <div>
+      <div className="page-head">
+        <h1>Isi blangko {template.title}</h1>
+        <p className="page-lede">
+          Pratinjau di sebelah kanan mengikuti setiap ketikan. Bidang yang belum diisi tampil sebagai
+          titik-titik.
+        </p>
+        <div className="page-tools">
+          <Link href="/" className="btn btn--quiet btn--sm">
+            Ganti blangko
+          </Link>
+          <span className="tag">{savedDocument ? "Mode edit" : "Surat baru"}</span>
+          <span className="tag">{template.fields.length} bidang</span>
+        </div>
       </div>
 
-      <section className="hero" style={{ paddingTop: 0 }}>
-        <div className="pill">Template aktif: {template.title}</div>
-        <h2 className="hero-title" style={{ fontSize: "clamp(1.8rem, 3vw, 3rem)" }}>
-          {savedDocument ? `Edit dokumen tersimpan` : `Isi data surat Anda`}
-        </h2>
-        <p className="hero-copy">
-          Lengkapi bidang di sisi kiri. Pratinjau surat akan mengikuti data Anda secara langsung.
-        </p>
-      </section>
+      <div className="tabs">
+        <button
+          type="button"
+          className="btn btn--sm tabs__btn"
+          aria-pressed={activeTab === "form"}
+          onClick={() => setActiveTab("form")}
+        >
+          Formulir
+        </button>
+        <button
+          type="button"
+          className="btn btn--sm tabs__btn"
+          aria-pressed={activeTab === "preview"}
+          onClick={() => setActiveTab("preview")}
+        >
+          Pratinjau
+        </button>
+      </div>
 
-      {isMobile ? (
-        <div className="builder-tabs hidden-print" style={{ marginBottom: 12 }}>
-          <button className="button-ghost" style={mobileTabStyle(activeTab === "form")} onClick={() => setActiveTab("form")}>
-            <TabletSmartphone size={16} />
-            Formulir
-          </button>
-          <button className="button-ghost" style={mobileTabStyle(activeTab === "preview")} onClick={() => setActiveTab("preview")}>
-            <Eye size={16} />
-            Pratinjau
-          </button>
-        </div>
-      ) : null}
+      <div className="builder">
+        <div className={activeTab === "form" ? "blangko" : "blangko tab-hidden"}>
+          <div className="blangko__head">
+            <h2 className="blangko__title">Data surat</h2>
+            <p className="blangko__count">
+              {requiredCount} wajib dari {template.fields.length}
+            </p>
+          </div>
 
-      <div className="builder-layout">
-        <section className="panel builder-form hidden-print" style={isMobile && activeTab === "preview" ? { display: "none" } : undefined}>
-          <h2 className="panel-title">Data Surat</h2>
-          {template.fields.map((field) => (
-            <label className="field-group" key={field.key}>
-              <span className="field-label">
-                <span>{field.label}</span>
-                <span>{field.required ? "Wajib" : "Opsional"}</span>
-              </span>
-              {field.type === "textarea" ? (
-                <textarea
-                  className="field-textarea"
-                  placeholder={field.placeholder ?? field.label}
-                  value={fields[field.key] ?? ""}
-                  onChange={(event) => handleChange(field.key, event.target.value)}
-                />
-              ) : (
-                <input
-                  className="field-input"
-                  type={field.type}
-                  placeholder={field.placeholder ?? field.label}
-                  value={fields[field.key] ?? ""}
-                  onChange={(event) => handleChange(field.key, event.target.value)}
-                />
-              )}
-            </label>
-          ))}
-          <div className="builder-actions">
-            <button className="button" onClick={handleSave}>
-              <Save size={16} />
-              {savedDocument ? "Perbarui Simpanan" : "Simpan Dokumen"}
+          <div className="blangko__fields">
+            {template.fields.map((field) => (
+              <div className="field" key={field.key}>
+                <label className="field__label" htmlFor={`f-${field.key}`}>
+                  <span>{field.label}</span>
+                  <span className="field__req">{field.required ? "wajib" : "opsional"}</span>
+                </label>
+                {field.type === "textarea" ? (
+                  <textarea
+                    id={`f-${field.key}`}
+                    className="field__input field__area"
+                    placeholder={field.placeholder ?? field.label}
+                    value={fields[field.key] ?? ""}
+                    onChange={(event) => handleChange(field.key, event.target.value)}
+                  />
+                ) : (
+                  <input
+                    id={`f-${field.key}`}
+                    className="field__input"
+                    type={field.type}
+                    placeholder={field.placeholder ?? field.label}
+                    value={fields[field.key] ?? ""}
+                    onChange={(event) => handleChange(field.key, event.target.value)}
+                    autoComplete="off"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="blangko__actions">
+            <button type="button" className="btn btn--primary" onClick={handleSave}>
+              {savedDocument ? "Perbarui surat" : "Simpan surat"}
             </button>
             {savedId ? (
-              <Link className="button-ghost" href={`/view/${savedId}`}>
-                <Check size={16} />
-                Lihat Dokumen
+              <Link className="btn btn--quiet" href={`/view/${savedId}`}>
+                Lihat surat
               </Link>
             ) : null}
           </div>
-        </section>
+        </div>
 
-        <aside className="builder-preview" style={isMobile && activeTab === "form" ? { display: "none" } : undefined}>
-          <div className="document-paper">
-            <div className="paper-topline">KOP SURAT / SURAT RESMI</div>
-            <h2 className="paper-heading">{template.title.toUpperCase()}</h2>
-            <p className="paper-subheading">{template.description}</p>
-            <div className="paper-divider" />
-
-            <div className="paper-meta">
-              <div>
-                <strong>Nomor</strong> {model.letterNumber}
-              </div>
-              <div>
-                <strong>Lampiran</strong> {cleanText(fields.lampiran) || "-"}
-              </div>
-              <div>
-                <strong>Perihal</strong> {model.subject}
-              </div>
-              <div>
-                <strong>Tempat/Tgl</strong> {model.dateLine}
-              </div>
-              <div style={{ gridColumn: "1 / -1" }}>
-                <strong>Alamat</strong> {cleanText(fields.alamat) || cleanText(fields.alamat_pemberi_kuasa) || cleanText(fields.alamat_pemilik) || "..."}
-              </div>
-            </div>
-
-            {model.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="paper-paragraph">
-                {paragraph}
-              </p>
-            ))}
-
-            {model.details.length > 0 ? (
-              <div className="paper-details">
-                {model.details.map((item) => (
-                  <div className="paper-detail-row" key={`${item.label}-${item.value}`}>
-                    <strong>{item.label}</strong>
-                    <span>{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-
-            {model.bullets.length > 0 ? (
-              <ul className="paper-bullets">
-                {model.bullets.map((bullet) => (
-                  <li key={bullet} className="paper-paragraph" style={{ textAlign: "left", marginBottom: "0.35rem" }}>
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            <p className="paper-paragraph">{model.closing}</p>
-
-            <div className="paper-signature">
-              <div className="block">
-                <div>{formatDateLine(fields.tempat, fields.tanggal)}</div>
-                <div className="paper-sign-space" />
-                <div style={{ fontWeight: 700, textDecoration: "underline" }}>{model.signatureName}</div>
-                <div>{model.signatureRole}</div>
-              </div>
-            </div>
-          </div>
+        <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"}>
+          <LetterSheet template={template} model={model} fields={fields} />
         </aside>
-
       </div>
 
-      <section className="panel" style={{ marginTop: 16 }}>
-        <h2 className="panel-title">Panduan Cepat</h2>
-        <div className="grid-2">
-          <div className="kpi-card panel">
-            <div className="pill">Serif resmi</div>
-            <p className="help-text">Pratinjau memakai tampilan surat formal Indonesia agar mudah dipakai untuk pengajuan, pernyataan, dan administrasi.</p>
+      <section className="notes">
+        <h2>Sebelum mengirim</h2>
+        <div className="notes__grid">
+          <div className="notes__item">
+            <h3 className="notes__title">Periksa nomor dan tanggal</h3>
+            <p className="notes__text">
+              Nomor surat mengikuti isian Anda. Jika dikosongkan, nomor dibuat otomatis dari jenis
+              surat, bulan Romawi, dan tahun.
+            </p>
           </div>
-          <div className="kpi-card panel">
-            <div className="pill">Autosimpan</div>
-            <p className="help-text">Setelah disimpan, dokumen muncul di menu Tersimpan dan dapat diedit, digandakan, atau dihapus.</p>
+          <div className="notes__item">
+            <h3 className="notes__title">Simpan dulu, ekspor kemudian</h3>
+            <p className="notes__text">
+              Surat yang disimpan muncul di menu Tersimpan, lalu bisa diekspor sebagai PDF, disalin,
+              atau dicetak dari halaman surat.
+            </p>
           </div>
         </div>
       </section>
