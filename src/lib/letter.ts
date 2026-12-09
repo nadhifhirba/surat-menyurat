@@ -42,6 +42,16 @@ export function generateLetterNumber(template: TemplateDefinition | null, fields
   return `001/${template?.kode ?? "SM"}/${month}/${date.getFullYear()}`;
 }
 
+export function recipientOf(template: TemplateDefinition | null, fields: Record<string, string>) {
+  const order = [/tujuan/i, /penerima/i, /instansi|perusahaan/i, /pimpinan/i];
+  for (const pattern of order) {
+    const field = template?.fields.find((item) => pattern.test(item.label));
+    const text = field ? cleanText(fields[field.key]) : "";
+    if (text) return text;
+  }
+  return "…";
+}
+
 export type LetterModel = {
   letterNumber: string;
   dateLine: string;

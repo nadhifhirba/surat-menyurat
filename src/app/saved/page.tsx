@@ -1,33 +1,12 @@
 "use client";
 
-import type { ComponentType } from "react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { buildLetterModel, cloneFields } from "@/lib/letter";
+import { buildLetterModel, cloneFields, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
-import {
-  Briefcase,
-  FilePenLine,
-  FileSignature,
-  FileText,
-  Mail,
-  NotebookPen,
-  ScrollText,
-  Shield,
-} from "@/components/icons";
-
-const markByIcon: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  Shield,
-  FileText,
-  Briefcase,
-  FilePenLine,
-  NotebookPen,
-  FileSignature,
-  Mail,
-  ScrollText,
-};
+import { PostStamp, StateStamp, todayParts } from "@/components/stamp";
 
 export default function SavedPage() {
   const router = useRouter();
@@ -56,8 +35,8 @@ export default function SavedPage() {
       <div className="page-head">
         <h1>Arsip surat</h1>
         <p className="page-lede">
-          Surat yang Anda simpan tinggal di peramban ini. Buka untuk membaca, ubah isinya, atau
-          gandakan untuk versi baru.
+          Setiap surat yang disimpan tetap dalam amplopnya, lengkap dengan cap Tersimpan atau Diekspor.
+          Data hanya ada di peramban ini.
         </p>
       </div>
 
@@ -68,7 +47,7 @@ export default function SavedPage() {
             Surat yang Anda simpan akan muncul di sini, lengkap dengan nomor dan tanggalnya.
           </p>
           <Link href="/" className="btn btn--primary">
-            Pilih blangko
+            Isi blangko pertama
           </Link>
         </div>
       ) : (
@@ -81,31 +60,25 @@ export default function SavedPage() {
             {sorted.map((document) => {
               const template = getTemplateById(document.templateId);
               const model = buildLetterModel(template, document.fields);
-              const Mark = template ? markByIcon[template.icon] : null;
+              const created = new Date(document.createdAt);
               return (
-                <li
-                  className="entry"
-                  data-tone={template?.tone ?? "keterangan"}
-                  key={document.id}
-                >
-                  <span className="entry__mark" aria-hidden="true">
-                    {Mark ? <Mark size={18} strokeWidth={1.75} /> : null}
-                  </span>
+                <li className="entry" key={document.id}>
                   <div className="entry__main">
-                    <p className="entry__meta">
-                      <span className="entry__code">{template?.kode ?? "SM"}</span>
-                      <span>
-                        {new Date(document.createdAt).toLocaleString("id-ID", {
-                          dateStyle: "long",
-                          timeStyle: "short",
-                        })}
-                      </span>
-                    </p>
                     <h2 className="entry__title">{template?.title ?? document.templateName}</h2>
-                    <p className="entry__sub">
-                      Nomor {model.letterNumber}, {template?.fields.length ?? 0} bidang
+                    <p className="entry__sub">Nomor {model.letterNumber}</p>
+                    <p className="entry__meta">
+                      Disimpan {created.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}
                     </p>
+                    {recipientOf(template, document.fields) !== "…" ? (
+                      <p className="entry__to">
+                        Kepada <span>{recipientOf(template, document.fields)}</span>
+                      </p>
+                    ) : null}
                   </div>
+                  <div className="entry__marks" aria-hidden="true">
+                    <PostStamp kode={template?.kode ?? "SM"} date={todayParts(created).short} />
+                  </div>
+                  <StateStamp state={document.exportedAt ? "diekspor" : "tersimpan"} />
                   <div className="entry__actions">
                     <Link href={`/view/${document.id}`} className="btn btn--quiet btn--sm">
                       Lihat

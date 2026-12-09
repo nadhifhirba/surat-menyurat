@@ -27,7 +27,6 @@ export default function LetterSheet({
     cleanText(fields.alamat_pemilik) ||
     "…";
   const attachment = cleanText(fields.lampiran) || "…";
-  const stampNumber = model.letterNumber.split("/")[0] || "001";
 
   return (
     <article className="sheet">
@@ -36,11 +35,7 @@ export default function LetterSheet({
           <span className="sheet__no-label">Nomor</span>
           {model.letterNumber}
         </p>
-        <span className="sheet__stamp" aria-hidden="true">
-          <span className="sheet__stamp-num">{stampNumber}</span>
-          <span className="sheet__stamp-unit">pos</span>
-        </span>
-      </header>
+</header>
 
       <Title className="sheet__title">{template?.title ?? "Surat"}</Title>
       {template ? <p className="sheet__sub">{template.description}</p> : null}

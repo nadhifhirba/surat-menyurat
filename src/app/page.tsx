@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { PostStamp, Postmark, todayParts } from "@/components/stamp";
 import { templates } from "@/lib/templates";
 
 export default function HomePage() {
@@ -19,95 +20,111 @@ export default function HomePage() {
     });
   }, [query]);
 
-  const today = new Date().toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const today = todayParts();
+  const [active, setActive] = useState(templates[0].id);
+  const shown = templates.find((template) => template.id === active) ?? templates[0];
+  const filtering = query.trim().length > 0;
 
   return (
     <div>
       <section className="hero">
         <div className="hero__text">
-          <h1 className="rise">Delapan blangko surat, satu meja tulis.</h1>
+          <h1 className="rise">Surat resmi, tinggal diisi.</h1>
           <p className="hero__lede rise">
-            Isi bidangnya, pratinjau langsung, lalu ekspor PDF atau simpan ke arsip.
+            Pilih satu dari delapan blangko. Setiap ketikan langsung tampil di surat, lalu ekspor PDF
+            atau simpan.
           </p>
           <div className="hero__act rise">
-            <a className="btn btn--primary" href="#blangko">
-              Pilih blangko
-            </a>
-            <p className="hero__note">Tanpa akun. Data tinggal di peramban ini.</p>
+            <Link className="btn btn--primary" href="/builder/surat-kuasa">
+              Isi Surat Kuasa
+            </Link>
+            <Link className="btn btn--quiet" href="/builder/surat-izin">
+              Isi Surat Izin
+            </Link>
           </div>
+          <p className="hero__note rise">Tanpa akun. Data tinggal di peramban ini.</p>
         </div>
 
-        <figure className="envelope rise" aria-hidden="true">
-          <svg
-            className="envelope__flap"
-            viewBox="0 0 400 300"
-            preserveAspectRatio="none"
-            focusable="false"
-          >
-            <path d="M0 0 L200 150 L400 0" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <span className="envelope__stamp">
-            <span className="envelope__stamp-num">04.12</span>
-            <span className="envelope__stamp-unit">pos</span>
-          </span>
-          <span className="postmark">
-            <span>Surabaya</span>
-            <span className="postmark__rule" />
-            <span>{today}</span>
-          </span>
-          <div className="envelope__address">
-            <p className="envelope__to">Kepada</p>
-            <p className="envelope__line">Bagian Tata Usaha</p>
-            <p className="envelope__line">Jl. Merdeka 1</p>
-            <p className="envelope__line">Surabaya 60111</p>
+        <figure className="front rise" aria-hidden="true">
+          <div className="front__address">
+            <p className="front__label">Blangko</p>
+            <p className="front__title">{shown.title}</p>
+            <p className="front__line">
+              {shown.kode}, {shown.fields.length} bidang
+            </p>
+            <p className="front__line">Surabaya</p>
+          </div>
+          <div className="front__marks">
+            <PostStamp kode={shown.kode} date={today.short} />
+            <Postmark date={today.long} />
           </div>
         </figure>
       </section>
 
       <section className="register" id="blangko">
         <div className="register__head">
-          <h2>Blangko menurut urusan</h2>
+          <h2>Delapan blangko</h2>
           <div className="register__tools">
             <label className="sr-only" htmlFor="cari">
               Cari blangko
             </label>
-            <input
-              id="cari"
-              className="search"
-              type="search"
-              placeholder="Cari: kuasa, izin, sewa"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              autoComplete="off"
-            />
+            <div className="search">
+              <svg className="search__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <circle cx="8.5" cy="8.5" r="5.5" />
+                <path d="M13 13l5 5" />
+              </svg>
+              <input
+                id="cari"
+                className="search__input"
+                type="search"
+                placeholder="kuasa, izin, sewa"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                autoComplete="off"
+              />
+              {filtering ? (
+                <button type="button" className="search__clear" onClick={() => setQuery("")}>
+                  Hapus
+                </button>
+              ) : null}
+            </div>
             <p className="register__count" role="status" aria-live="polite">
-              {filtered.length} dari {templates.length} blangko
+              {filtering ? `${filtered.length} dari ${templates.length} blangko` : ""}
             </p>
           </div>
         </div>
 
         {filtered.length > 0 ? (
-          <ol className="register__list">
+          <ul className="register__list">
             {filtered.map((template) => (
               <li className="register__item" key={template.id}>
-                <Link href={`/builder/${template.id}`} className="row">
-                  <span className="row__no">
-                    {String(templates.indexOf(template) + 1).padStart(2, "0")}
+                <Link
+                  href={`/builder/${template.id}`}
+                  className="row"
+                  data-tone={template.tone}
+                  onMouseEnter={() => setActive(template.id)}
+                  onFocus={() => setActive(template.id)}
+                >
+                  <span className="row__stamp" aria-hidden="true">
+                    {template.kode}
                   </span>
                   <span className="row__main">
                     <span className="row__title">{template.title}</span>
                     <span className="row__desc">{template.description}</span>
                   </span>
-                  <span className="row__fields">{template.fields.length} bidang</span>
-                  <span className="row__open">Buka</span>
+                  <span className="row__rail">
+                    <span className="row__fields">{template.fields.length} bidang</span>
+                    <span className="row__go">
+                      Isi
+                      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                        <path d="M3 10h13M11 5l5 5-5 5" />
+                      </svg>
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}
-          </ol>
+          </ul>
         ) : (
           <div className="empty">
             <p className="empty__title">Tidak ada blangko yang cocok.</p>

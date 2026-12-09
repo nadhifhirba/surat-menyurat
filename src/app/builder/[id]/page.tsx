@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { buildLetterModel } from "@/lib/letter";
+import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById, isTemplateId } from "@/lib/templates";
 import LetterSheet from "@/components/letter-sheet";
+import Envelope from "@/components/envelope";
+import type { LetterState } from "@/components/stamp";
 
 const defaultValueForField = (key: string) => {
   const values: Record<string, string> = {
@@ -22,9 +23,13 @@ const defaultValueForField = (key: string) => {
   return values[key] ?? "";
 };
 
+const letterDate = (value?: string) => {
+  const parsed = value ? new Date(`${value}T00:00:00`) : null;
+  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
+};
+
 export default function BuilderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter();
   const documents = useDocumentStore((state) => state.documents);
   const addDocument = useDocumentStore((state) => state.addDocument);
   const updateDocument = useDocumentStore((state) => state.updateDocument);
@@ -54,25 +59,35 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const handleChange = (key: string, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
 
+  const persisted = documents.find((document) => document.id === (savedId || id)) ?? null;
+  const unchanged =
+    persisted !== null &&
+    Object.keys({ ...persisted.fields, ...fields }).every(
+      (key) => (persisted.fields[key] ?? "") === (fields[key] ?? ""),
+    );
+  const letterState: LetterState = unchanged
+    ? persisted?.exportedAt
+      ? "diekspor"
+      : "tersimpan"
+    : "draft";
+
   const handleSave = () => {
     if (!template) return;
-    if (savedDocument) {
-      updateDocument(savedDocument.id, {
+    if (persisted) {
+      updateDocument(persisted.id, {
         templateId: template.id,
         templateName: template.title,
         fields,
       });
-      setSavedId(savedDocument.id);
+      setSavedId(persisted.id);
       return;
     }
-
     const nextId = addDocument({
       templateId: template.id,
       templateName: template.title,
       fields,
     });
     setSavedId(nextId);
-    router.replace(`/view/${nextId}`);
   };
 
   if (!template) {
@@ -89,22 +104,24 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const requiredCount = template.fields.filter((field) => field.required).length;
+  const optionalCount = template.fields.filter((field) => !field.required).length;
 
   return (
     <div>
       <div className="page-head">
         <h1>Isi blangko {template.title}</h1>
         <p className="page-lede">
-          Pratinjau di sebelah kanan mengikuti setiap ketikan. Bidang yang belum diisi tampil sebagai
-          titik-titik.
+          Surat di <span className="only-wide">sebelah kanan</span>
+          <span className="only-narrow">tab Pratinjau</span> mengikuti setiap ketikan. Bidang yang
+          belum diisi tampil sebagai titik-titik.
         </p>
         <div className="page-tools">
           <Link href="/" className="btn btn--quiet btn--sm">
             Ganti blangko
           </Link>
-          <span className="tag">{savedDocument ? "Mode edit" : "Surat baru"}</span>
-          <span className="tag">{template.fields.length} bidang</span>
+          <span className="page-meta">
+            {savedDocument ? "Mengedit surat tersimpan" : "Surat baru"}, {template.fields.length} bidang
+          </span>
         </div>
       </div>
 
@@ -131,35 +148,26 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
         <div className={activeTab === "form" ? "blangko" : "blangko tab-hidden"}>
           <div className="blangko__head">
             <h2 className="blangko__title">Data surat</h2>
-            <p className="blangko__count">
-              {requiredCount} wajib dari {template.fields.length}
-            </p>
+            {optionalCount > 0 ? (
+              <p className="blangko__count">{optionalCount} bidang boleh kosong</p>
+            ) : null}
           </div>
-          <p className="blangko__legend">
-            <span className="blangko__legend-mark" aria-hidden="true">
-              *
-            </span>
-            wajib diisi. Bidang lain boleh dikosongkan.
-          </p>
 
           <div className="blangko__fields">
             {template.fields.map((field) => (
-              <div className="field" key={field.key}>
+              <div
+                className={field.type === "textarea" || field.key === "nomor" ? "field field--wide" : "field"}
+                key={field.key}
+              >
                 <label className="field__label" htmlFor={`f-${field.key}`}>
-                  <span className="field__name">
-                    {field.label}
-                    {field.required ? (
-                      <span className="field__req" aria-hidden="true">
-                        *
-                      </span>
-                    ) : null}
-                  </span>
+                  {field.label}
+                  {field.required ? null : <span className="field__opt">opsional</span>}
                 </label>
                 {field.type === "textarea" ? (
                   <textarea
                     id={`f-${field.key}`}
                     className="field__input field__area"
-                    placeholder={field.placeholder ?? field.label}
+                    placeholder={field.placeholder}
                     aria-required={field.required || undefined}
                     value={fields[field.key] ?? ""}
                     onChange={(event) => handleChange(field.key, event.target.value)}
@@ -169,7 +177,9 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                     id={`f-${field.key}`}
                     className="field__input"
                     type={field.type}
-                    placeholder={field.placeholder ?? field.label}
+                    placeholder={
+                      field.key === "nomor" ? generateLetterNumber(template, fields) : field.placeholder
+                    }
                     aria-required={field.required || undefined}
                     value={fields[field.key] ?? ""}
                     onChange={(event) => handleChange(field.key, event.target.value)}
@@ -182,10 +192,10 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
 
           <div className="blangko__actions">
             <button type="button" className="btn btn--primary" onClick={handleSave}>
-              {savedDocument ? "Perbarui surat" : "Simpan surat"}
+              {persisted ? "Perbarui surat" : "Simpan surat"}
             </button>
-            {savedId ? (
-              <Link className="btn btn--quiet" href={`/view/${savedId}`}>
+            {persisted ? (
+              <Link className="btn btn--quiet" href={`/view/${persisted.id}`}>
                 Lihat surat
               </Link>
             ) : null}
@@ -193,29 +203,11 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
         </div>
 
         <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"}>
-          <LetterSheet template={template} model={model} fields={fields} />
+          <Envelope kode={template.kode} to={recipientOf(template, fields)} city={fields.tempat?.trim()} date={letterDate(fields.tanggal)} state={letterState}>
+            <LetterSheet template={template} model={model} fields={fields} />
+          </Envelope>
         </aside>
       </div>
-
-      <section className="notes">
-        <h2>Sebelum mengirim</h2>
-        <div className="notes__grid">
-          <div className="notes__item">
-            <h3 className="notes__title">Periksa nomor dan tanggal</h3>
-            <p className="notes__text">
-              Nomor surat mengikuti isian Anda. Jika dikosongkan, nomor dibuat otomatis dari jenis
-              surat, bulan Romawi, dan tahun.
-            </p>
-          </div>
-          <div className="notes__item">
-            <h3 className="notes__title">Simpan dulu, ekspor kemudian</h3>
-            <p className="notes__text">
-              Surat yang disimpan muncul di menu Tersimpan, lalu bisa diekspor sebagai PDF, disalin,
-              atau dicetak dari halaman surat.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

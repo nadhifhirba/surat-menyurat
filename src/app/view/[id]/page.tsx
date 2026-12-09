@@ -4,10 +4,11 @@ import Link from "next/link";
 import { use, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { jsPDF } from "jspdf";
-import { buildLetterModel, cleanText, formatDateLine } from "@/lib/letter";
+import { buildLetterModel, cleanText, formatDateLine, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
 import LetterSheet from "@/components/letter-sheet";
+import Envelope from "@/components/envelope";
 
 function wrapText(doc: jsPDF, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
   const lines = doc.splitTextToSize(text, maxWidth) as string[];
@@ -23,6 +24,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   const router = useRouter();
   const documents = useDocumentStore((state) => state.documents);
   const addDocument = useDocumentStore((state) => state.addDocument);
+  const markExported = useDocumentStore((state) => state.markExported);
   const document = documents.find((item) => item.id === id) ?? null;
   const template = getTemplateById(document?.templateId ?? "");
   const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
@@ -45,7 +47,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   const handleCopy = async () => {
     if (!document) return;
     const plainText = [
-      "SURAT MENYURAT",
+      "AMPLOP",
       document.templateName.toUpperCase(),
       `Nomor: ${model.letterNumber}`,
       `Perihal: ${model.subject}`,
@@ -143,6 +145,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
     pdf.text(model.signatureRole, 140, y, { align: "center" });
 
     pdf.save(`${document.templateName}.pdf`);
+    markExported(document.id);
   };
 
   if (!document) {
@@ -197,7 +200,15 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
             : ""}
       </p>
 
-      <LetterSheet titleAs="h1" template={template} model={model} fields={document.fields} />
+      <Envelope
+        kode={template?.kode ?? "SM"}
+        to={recipientOf(template, document.fields)}
+        city={document.fields.tempat?.trim()}
+        date={new Date(document.exportedAt ?? document.createdAt)}
+        state={document.exportedAt ? "diekspor" : "tersimpan"}
+      >
+        <LetterSheet titleAs="h1" template={template} model={model} fields={document.fields} />
+      </Envelope>
 
       <dl className="record">
         <div>
@@ -213,6 +224,17 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
           <dt>Blangko</dt>
           <dd>{template?.title ?? document.templateName}</dd>
         </div>
+        {document.exportedAt ? (
+          <div>
+            <dt>Diekspor</dt>
+            <dd>
+              {new Date(document.exportedAt).toLocaleString("id-ID", {
+                dateStyle: "long",
+                timeStyle: "short",
+              })}
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>ID dokumen</dt>
           <dd className="record__id">{document.id}</dd>

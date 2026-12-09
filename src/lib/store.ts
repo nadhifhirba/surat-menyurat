@@ -9,12 +9,14 @@ export type SavedDocument = {
   templateName: string;
   fields: Record<string, string>;
   createdAt: string;
+  exportedAt?: string;
 };
 
 type StoreState = {
   documents: SavedDocument[];
   addDocument: (document: Omit<SavedDocument, "id" | "createdAt"> & { id?: string; createdAt?: string }) => string;
   removeDocument: (id: string) => void;
+  markExported: (id: string) => void;
   updateDocument: (id: string, updates: Partial<Pick<SavedDocument, "templateId" | "templateName" | "fields">>) => void;
 };
 
@@ -42,6 +44,12 @@ export const useDocumentStore = create<StoreState>()(
         set({ documents: [newDocument, ...get().documents.filter((item) => item.id !== id)] });
         return id;
       },
+      markExported: (id) =>
+        set({
+          documents: get().documents.map((document) =>
+            document.id === id ? { ...document, exportedAt: new Date().toISOString() } : document,
+          ),
+        }),
       removeDocument: (id) => set({ documents: get().documents.filter((document) => document.id !== id) }),
       updateDocument: (id, updates) =>
         set({
