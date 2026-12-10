@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buildLetterModel, cloneFields, recipientOf } from "@/lib/letter";
-import { useDocumentStore } from "@/lib/store";
+import { useDocumentStore, type SavedDocument } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
 import { PostStamp, StateStamp, todayParts } from "@/components/stamp";
 
@@ -18,6 +18,26 @@ export default function SavedPage() {
     () => [...documents].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [documents],
   );
+
+  const [removed, setRemoved] = useState<SavedDocument | null>(null);
+  const undoTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (undoTimer.current) window.clearTimeout(undoTimer.current);
+  }, []);
+
+  const handleRemove = (document: SavedDocument) => {
+    removeDocument(document.id);
+    setRemoved(document);
+    if (undoTimer.current) window.clearTimeout(undoTimer.current);
+    undoTimer.current = window.setTimeout(() => setRemoved(null), 8000);
+  };
+
+  const handleUndo = () => {
+    if (!removed) return;
+    addDocument(removed);
+    setRemoved(null);
+  };
 
   const duplicateDocument = (id: string) => {
     const current = documents.find((document) => document.id === id);
@@ -53,8 +73,8 @@ export default function SavedPage() {
       ) : (
         <>
           <div className="archive__head">
-            <span>{sorted.length} surat tersimpan</span>
-            <span className="archive__sort">Terbaru di atas</span>
+            <span className="fig">{sorted.length} surat tersimpan</span>
+            <span className="archive__sort">Urut dari yang terbaru</span>
           </div>
           <ul className="archive__list">
             {sorted.map((document) => {
@@ -65,8 +85,8 @@ export default function SavedPage() {
                 <li className="entry" key={document.id}>
                   <div className="entry__main">
                     <h2 className="entry__title">{template?.title ?? document.templateName}</h2>
-                    <p className="entry__sub">Nomor {model.letterNumber}</p>
-                    <p className="entry__meta">
+                    <p className="entry__sub fig">Nomor {model.letterNumber}</p>
+                    <p className="entry__meta fig">
                       Disimpan {created.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}
                     </p>
                     {recipientOf(template, document.fields) !== "…" ? (
@@ -96,7 +116,7 @@ export default function SavedPage() {
                     <button
                       type="button"
                       className="btn btn--quiet btn--sm btn--danger"
-                      onClick={() => removeDocument(document.id)}
+                      onClick={() => handleRemove(document)}
                     >
                       Hapus
                     </button>
@@ -107,6 +127,15 @@ export default function SavedPage() {
           </ul>
         </>
       )}
+
+      {removed ? (
+        <div className="undo" role="status">
+          <span>{removed.templateName} dihapus.</span>
+          <button type="button" className="btn btn--sm undo__btn" onClick={handleUndo}>
+            Urungkan
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

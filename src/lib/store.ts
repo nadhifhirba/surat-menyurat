@@ -40,6 +40,7 @@ export const useDocumentStore = create<StoreState>()(
           templateName: document.templateName,
           fields: document.fields,
           createdAt,
+          ...(document.exportedAt ? { exportedAt: document.exportedAt } : {}),
         };
         set({ documents: [newDocument, ...get().documents.filter((item) => item.id !== id)] });
         return id;

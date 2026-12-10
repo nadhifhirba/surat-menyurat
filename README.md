@@ -9,7 +9,7 @@ ketikan, lalu simpan atau ekspor sebagai PDF.
 
 - Delapan blangko: surat kuasa, pernyataan, keterangan kerja, pengunduran diri, permohonan,
   perjanjian sewa, lamaran kerja, dan izin.
-- Pratinjau surat di sebelah formulir pada layar lebar, dan lewat tab Formulir/Pratinjau di ponsel.
+- Pratinjau surat mengikuti setiap ketikan; di layar sempit tersedia tab Formulir dan Pratinjau.
 - Nomor surat dibuat otomatis dari jenis surat, bulan Romawi, dan tahun bila dibiarkan kosong.
 - Arsip di peramban: lihat, ubah, duplikat, atau hapus surat yang sudah disimpan.
 - Ekspor PDF A4, salin teks surat ke papan klip, dan cetak langsung dari halaman surat.

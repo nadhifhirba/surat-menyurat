@@ -1,24 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Archivo, Courier_Prime } from "next/font/google";
+import "@fontsource-variable/archivo/wght.css";
+import "@fontsource/courier-prime/latin-400.css";
+import "@fontsource/courier-prime/latin-700.css";
 import SiteNav from "@/components/site-nav";
 import Wordmark from "@/components/wordmark";
 import "./globals.css";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const courier = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-courier",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Amplop, blangko surat resmi yang terisi langsung",
@@ -34,7 +22,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" suppressHydrationWarning className={`${archivo.variable} ${courier.variable}`}>
+    <html lang="id" suppressHydrationWarning>
       <body>
         <a href="#content" className="skip-link">
           Lewati ke konten utama

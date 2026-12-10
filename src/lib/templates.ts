@@ -29,7 +29,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SK",
     tone: "ikatan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Jakarta" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama_pemberi_kuasa", label: "Nama Pemberi Kuasa", type: "text", required: true },
@@ -49,7 +49,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SP",
     tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Bandung" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -69,7 +69,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SKK",
     tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Surabaya" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama_karyawan", label: "Nama Karyawan", type: "text", required: true },
@@ -92,7 +92,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SPD",
     tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Yogyakarta" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -112,7 +112,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SPM",
     tone: "permohonan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Medan" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Pemohon", type: "text", required: true },
@@ -157,7 +157,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SLK",
     tone: "keterangan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Denpasar" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Lengkap", type: "text", required: true },
@@ -180,7 +180,7 @@ export const templates: TemplateDefinition[] = [
     kode: "SI",
     tone: "permohonan",
     fields: [
-      { key: "nomor", label: "Nomor Surat", type: "text", required: true },
+      { key: "nomor", label: "Nomor Surat", type: "text", required: false },
       { key: "tempat", label: "Tempat", type: "text", required: true, placeholder: "Bogor" },
       { key: "tanggal", label: "Tanggal", type: "date", required: true },
       { key: "nama", label: "Nama Pemohon", type: "text", required: true },
