@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { PostStamp } from "@/components/stamp";
+import { useEffect, useMemo, useState } from "react";
+import { PostStamp, todayParts } from "@/components/stamp";
 import { generateLetterNumber } from "@/lib/letter";
 import {
   meteraiNote,
@@ -14,11 +14,11 @@ import {
 
 const NBSP = "\u00a0";
 
-function MiniLetter({ template }: { template: TemplateDefinition }) {
+function MiniLetter({ template, stampDate }: { template: TemplateDefinition; stampDate: string }) {
   return (
     <div className="mini" aria-hidden="true">
       <div className="mini__stamp">
-        <PostStamp kode={template.kode} date="12.26" />
+        <PostStamp kode={template.kode} date={stampDate} />
       </div>
       <p className="mini__no fig">{generateLetterNumber(template, {})}</p>
       <p className="mini__title">{template.title}</p>
@@ -37,6 +37,9 @@ function MiniLetter({ template }: { template: TemplateDefinition }) {
 export default function HomePage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState(templates[0].id);
+  const [stampDate, setStampDate] = useState("");
+
+  useEffect(() => setStampDate(todayParts().short), []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -144,7 +147,7 @@ export default function HomePage() {
                         Buat {template.title}
                       </Link>
                     </div>
-                    <MiniLetter template={template} />
+                    <MiniLetter template={template} stampDate={stampDate} />
                   </div>
                 ) : null}
               </li>
@@ -155,9 +158,6 @@ export default function HomePage() {
         <div className="empty">
           <p className="empty__title">Tidak ada blangko yang cocok.</p>
           <p className="empty__text">Coba kata lain seperti kuasa, izin, atau sewa.</p>
-          <button type="button" className="btn btn--quiet btn--sm" onClick={() => setQuery("")}>
-            Hapus kata kunci
-          </button>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { SavedDocument } from "./store";
 import type { TemplateDefinition } from "./templates";
+import { isIsoDate } from "./time";
 
 const monthNames = [
   "Januari",
@@ -29,10 +30,9 @@ export function cleanText(value: string | undefined) {
 }
 
 export function formatDate(dateString?: string) {
-  if (!dateString) return "…";
-  const date = new Date(`${dateString}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return dateString;
-  return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+  if (!dateString || !isIsoDate(dateString)) return "…";
+  const [year, month, day] = dateString.split("-").map(Number);
+  return `${day} ${monthNames[month - 1]} ${year}`;
 }
 
 export function formatDateLine(place: string, dateString?: string) {
@@ -43,7 +43,7 @@ export function formatDateLine(place: string, dateString?: string) {
 export function generateLetterNumber(template: TemplateDefinition | null, fields: Record<string, string>) {
   const number = cleanText(fields.nomor);
   if (number) return number;
-  const date = fields.tanggal ? new Date(`${fields.tanggal}T00:00:00`) : new Date();
+  const date = fields.tanggal && isIsoDate(fields.tanggal) ? new Date(`${fields.tanggal}T00:00:00`) : new Date();
   const month = romanMonths[date.getMonth()];
   return `001/${template?.kode ?? "SM"}/${month}/${date.getFullYear()}`;
 }

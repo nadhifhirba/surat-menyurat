@@ -7,6 +7,7 @@ import { jsPDF } from "jspdf";
 import { buildLetterModel, cleanText, formatDateLine, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
+import { wibDateTime } from "@/lib/time";
 import LetterSheet from "@/components/letter-sheet";
 import Envelope from "@/components/envelope";
 
@@ -205,17 +206,14 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         date={new Date(document.exportedAt ?? document.createdAt)}
         state={document.exportedAt ? "diekspor" : "tersimpan"}
       >
-        <LetterSheet titleAs="h1" template={template} model={model} fields={document.fields} />
+        <LetterSheet titleAs="h1" template={template} model={model} fields={document.fields} hideEmpty />
       </Envelope>
 
       <dl className="record">
         <div>
           <dt>Disimpan</dt>
           <dd>
-            {new Date(document.createdAt).toLocaleString("id-ID", {
-              dateStyle: "long",
-              timeStyle: "short",
-            })}
+            {wibDateTime(document.createdAt)}
           </dd>
         </div>
         <div>
@@ -226,10 +224,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
           <div>
             <dt>Terakhir diekspor</dt>
             <dd>
-              {new Date(document.exportedAt).toLocaleString("id-ID", {
-                dateStyle: "long",
-                timeStyle: "short",
-              })}
+              {wibDateTime(document.exportedAt)}
             </dd>
           </div>
         ) : null}

@@ -8,6 +8,7 @@ type LetterSheetProps = {
   model: LetterModel;
   fields: Record<string, string>;
   titleAs?: "h1" | "h2";
+  hideEmpty?: boolean;
 };
 
 function Filled({ value }: { value: string }) {
@@ -29,6 +30,7 @@ export default function LetterSheet({
   model,
   fields,
   titleAs = "h2",
+  hideEmpty = false,
 }: LetterSheetProps) {
   const Title = titleAs;
   const address =
@@ -37,6 +39,8 @@ export default function LetterSheet({
     cleanText(fields.alamat_pemilik) ||
     "…";
   const attachment = cleanText(fields.lampiran) || "…";
+  const hasAttachmentField = template?.fields.some((field) => field.key === "lampiran") ?? false;
+  const showAttachment = attachment !== "…" || (!hideEmpty && hasAttachmentField);
 
   return (
     <article className="sheet">
@@ -53,12 +57,14 @@ export default function LetterSheet({
       <hr className="sheet__rule" />
 
       <dl className="sheet__meta">
-        <div>
-          <dt>Lampiran</dt>
-          <dd>
-            <Filled value={attachment} />
-          </dd>
-        </div>
+        {showAttachment ? (
+          <div>
+            <dt>Lampiran</dt>
+            <dd>
+              <Filled value={attachment} />
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>Perihal</dt>
           <dd>

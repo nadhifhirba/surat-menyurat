@@ -1,4 +1,5 @@
 import type { TemplateField } from "./templates";
+import { isIsoDate } from "./time";
 
 export const MAX_TEXT = 120;
 export const MAX_AREA = 600;
@@ -10,6 +11,10 @@ export function isoToday() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+export function isNikField(field: TemplateField) {
+  return /nik/.test(field.key) || /^NIK/.test(field.label);
+}
+
 export function validateField(
   field: TemplateField,
   fields: Record<string, string>,
@@ -18,9 +23,9 @@ export function validateField(
   if (!raw) return field.required ? `${field.label} wajib diisi.` : null;
 
   if (field.type === "date") {
-    const parsed = new Date(`${raw}T00:00:00`);
-    const year = parsed.getFullYear();
-    if (Number.isNaN(parsed.getTime()) || year < 1900 || year > 2100) {
+    if (!isIsoDate(raw)) return "Tanggal belum lengkap. Tulis hh/bb/tttt, contoh 17/08/2026.";
+    const year = Number(raw.slice(0, 4));
+    if (year < 1900 || year > 2100) {
       return "Tanggal tidak valid. Pakai tahun 1900 sampai 2100.";
     }
     if (field.key === "tanggal_lahir" && raw > isoToday()) {
@@ -28,7 +33,7 @@ export function validateField(
     }
     if (field.key === "tanggal_selesai") {
       const start = (fields.tanggal_mulai ?? "").trim();
-      if (start && raw < start) return "Tanggal selesai tidak boleh sebelum tanggal mulai.";
+      if (start && isIsoDate(start) && raw < start) return "Tanggal selesai tidak boleh sebelum tanggal mulai.";
     }
     return null;
   }
@@ -36,7 +41,7 @@ export function validateField(
   const limit = field.type === "textarea" ? MAX_AREA : MAX_TEXT;
   if (raw.length > limit) return `Terlalu panjang. Maksimal ${limit} karakter.`;
 
-  if (/nik/.test(field.key) || /^NIK/.test(field.label)) {
+  if (isNikField(field)) {
     if (!/^\d{16}$/.test(raw)) return "NIK harus 16 angka, tanpa spasi atau tanda baca.";
   }
   if (/email/.test(field.key) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {

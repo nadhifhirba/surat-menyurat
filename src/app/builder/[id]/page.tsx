@@ -5,7 +5,8 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById, isTemplateId, meteraiNote, needsMeterai } from "@/lib/templates";
-import { validateField } from "@/lib/validate";
+import { isNikField, validateField } from "@/lib/validate";
+import { displayToIso, isIsoDate, isoToDisplay } from "@/lib/time";
 import LetterSheet from "@/components/letter-sheet";
 import Envelope from "@/components/envelope";
 import type { LetterState } from "@/components/stamp";
@@ -24,10 +25,8 @@ const defaultValueForField = (key: string) => {
   return values[key] ?? "";
 };
 
-const letterDate = (value?: string) => {
-  const parsed = value ? new Date(`${value}T00:00:00`) : null;
-  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
-};
+const letterDate = (value?: string) =>
+  value && isIsoDate(value) ? new Date(`${value}T12:00:00+07:00`) : new Date();
 
 export default function BuilderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -58,8 +57,6 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     setSavedId(savedDocument?.id ?? "");
   }, [initialFields, savedDocument]);
 
-  const model = useMemo(() => buildLetterModel(template, fields), [template, fields]);
-
   const handleChange = (key: string, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
   const markTouched = (key: string) => setTouched((prev) => ({ ...prev, [key]: true }));
@@ -73,6 +70,15 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     return found;
   }, [template, fields]);
   const errorKeys = Object.keys(errors);
+
+  const previewFields = useMemo(() => {
+    const shown = { ...fields };
+    (template?.fields ?? []).forEach((field) => {
+      if (isNikField(field) && errors[field.key]) shown[field.key] = "";
+    });
+    return shown;
+  }, [template, fields, errors]);
+  const model = useMemo(() => buildLetterModel(template, previewFields), [template, previewFields]);
 
   const persisted = documents.find((document) => document.id === (savedId || id)) ?? null;
   const unchanged =
@@ -235,6 +241,18 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                       placeholder={field.placeholder}
                       onChange={(event) => handleChange(field.key, event.target.value)}
                     />
+                  ) : field.type === "date" ? (
+                    <input
+                      {...common}
+                      value={isoToDisplay(fields[field.key] ?? "")}
+                      className="field__input fig"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="hh/bb/tttt"
+                      maxLength={10}
+                      onChange={(event) => handleChange(field.key, displayToIso(event.target.value))}
+                      autoComplete="off"
+                    />
                   ) : (
                     <input
                       {...common}
@@ -289,8 +307,8 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
         </div>
 
         <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"} aria-label="Pratinjau surat">
-          <Envelope kode={template.kode} to={recipientOf(template, fields)} city={fields.tempat?.trim()} date={letterDate(fields.tanggal)} state={letterState}>
-            <LetterSheet template={template} model={model} fields={fields} />
+          <Envelope kode={template.kode} to={recipientOf(template, previewFields)} city={previewFields.tempat?.trim()} date={letterDate(previewFields.tanggal)} state={letterState}>
+            <LetterSheet template={template} model={model} fields={previewFields} />
           </Envelope>
         </aside>
 

@@ -1,3 +1,5 @@
+import { WIB, wibParts } from "@/lib/time";
+
 export type LetterState = "draft" | "tersimpan" | "diekspor";
 
 export const stateLabel: Record<LetterState, string> = {
@@ -7,9 +9,15 @@ export const stateLabel: Record<LetterState, string> = {
 };
 
 export function todayParts(date = new Date()) {
+  const { day, month } = wibParts(date);
   return {
-    short: `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, "0")}`,
-    long: date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+    short: `${day}.${String(month).padStart(2, "0")}`,
+    long: date.toLocaleDateString("id-ID", {
+      timeZone: WIB,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
   };
 }
 

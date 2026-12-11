@@ -7,6 +7,7 @@ import { buildLetterModel, cloneFields, recipientOf } from "@/lib/letter";
 import { useDocumentStore, type SavedDocument } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
 import { PostStamp, StateStamp, todayParts } from "@/components/stamp";
+import { wibDateTime } from "@/lib/time";
 
 export default function SavedPage() {
   const router = useRouter();
@@ -73,8 +74,7 @@ export default function SavedPage() {
       ) : (
         <>
           <div className="archive__head">
-            <span className="fig">{sorted.length} surat tersimpan</span>
-            <span className="archive__sort">Urut dari yang terbaru</span>
+            <span className="fig">{sorted.length} surat tersimpan, yang terbaru di atas</span>
           </div>
           <ul className="archive__list">
             {sorted.map((document) => {
@@ -87,7 +87,7 @@ export default function SavedPage() {
                     <h2 className="entry__title">{template?.title ?? document.templateName}</h2>
                     <p className="entry__sub fig">Nomor {model.letterNumber}</p>
                     <p className="entry__meta fig">
-                      Disimpan {created.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}
+                      Disimpan {wibDateTime(created)}
                     </p>
                     {recipientOf(template, document.fields) !== "…" ? (
                       <p className="entry__to">
