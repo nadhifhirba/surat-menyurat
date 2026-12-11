@@ -6,6 +6,7 @@ import "@fontsource-variable/instrument-sans/wght.css";
 import "@fontsource/courier-prime/latin-400.css";
 import "@fontsource/courier-prime/latin-700.css";
 import SiteNav from "@/components/site-nav";
+import StoreHydrator from "@/components/store-hydrator";
 import Wordmark from "@/components/wordmark";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
+        <StoreHydrator />
         <a href="#content" className="skip-link">
           Lewati ke konten utama
         </a>

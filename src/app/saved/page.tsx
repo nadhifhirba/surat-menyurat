@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buildLetterModel, cloneFields, recipientOf } from "@/lib/letter";
-import { useDocumentStore, type SavedDocument } from "@/lib/store";
+import { useDocumentStore, useStoreReady, type SavedDocument } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
 import { handoverSteps } from "@/lib/handover";
 import { PostStamp, StateStamp, todayParts } from "@/components/stamp";
@@ -12,6 +12,7 @@ import { wibDateTime } from "@/lib/time";
 
 export default function SavedPage() {
   const router = useRouter();
+  const ready = useStoreReady();
   const documents = useDocumentStore((state) => state.documents);
   const removeDocument = useDocumentStore((state) => state.removeDocument);
   const addDocument = useDocumentStore((state) => state.addDocument);
@@ -62,7 +63,7 @@ export default function SavedPage() {
         </p>
       </div>
 
-      {sorted.length === 0 ? (
+      {!ready ? null : sorted.length === 0 ? (
         <div className="empty">
           <p className="empty__title">Arsip masih kosong.</p>
           <p className="empty__text">

@@ -5,7 +5,7 @@ import { use, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { jsPDF } from "jspdf";
 import { buildLetterModel, cleanText, formatDateLine, recipientOf } from "@/lib/letter";
-import { useDocumentStore } from "@/lib/store";
+import { useDocumentStore, useStoreReady } from "@/lib/store";
 import { getTemplateById, needsMeterai } from "@/lib/templates";
 import { handoverSteps } from "@/lib/handover";
 import { wibDateTime } from "@/lib/time";
@@ -25,6 +25,7 @@ function wrapText(doc: jsPDF, text: string, x: number, y: number, maxWidth: numb
 export default function ViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const ready = useStoreReady();
   const documents = useDocumentStore((state) => state.documents);
   const addDocument = useDocumentStore((state) => state.addDocument);
   const markExported = useDocumentStore((state) => state.markExported);
@@ -168,6 +169,8 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
     pdf.save(`${document.templateName}.pdf`);
     markExported(document.id);
   };
+
+  if (!ready) return <div className="view-page" aria-busy="true" />;
 
   if (!document) {
     return (

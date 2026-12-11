@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -83,6 +84,15 @@ export const useDocumentStore = create<StoreState>()(
     {
       name: "surat-menyurat-documents",
       storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
     },
   ),
 );
+
+export function useStoreReady() {
+  return useSyncExternalStore(
+    (notify) => useDocumentStore.persist.onFinishHydration(notify),
+    () => useDocumentStore.persist.hasHydrated(),
+    () => false,
+  );
+}

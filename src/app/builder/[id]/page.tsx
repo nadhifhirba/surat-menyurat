@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
-import { useDocumentStore } from "@/lib/store";
+import { useDocumentStore, useStoreReady } from "@/lib/store";
 import { getTemplateById, isTemplateId, meteraiNote, needsMeterai } from "@/lib/templates";
 import { isNikField, isoToday, validateField } from "@/lib/validate";
 import { displayToIso, isIsoDate, isoToDisplay } from "@/lib/time";
@@ -30,6 +30,7 @@ const letterDate = (value?: string) =>
 
 export default function BuilderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const ready = useStoreReady();
   const documents = useDocumentStore((state) => state.documents);
   const addDocument = useDocumentStore((state) => state.addDocument);
   const updateDocument = useDocumentStore((state) => state.updateDocument);
@@ -119,6 +120,8 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     });
     setSavedId(nextId);
   };
+
+  if (!ready && !isTemplateId(id)) return <div aria-busy="true" />;
 
   if (!template) {
     return (
