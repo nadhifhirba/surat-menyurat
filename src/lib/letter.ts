@@ -1,6 +1,7 @@
 import type { SavedDocument } from "./store";
 import type { TemplateDefinition } from "./templates";
 import { isIsoDate } from "./time";
+import { isoToday } from "./validate";
 
 const monthNames = [
   "Januari",
@@ -43,9 +44,15 @@ export function formatDateLine(place: string, dateString?: string) {
 export function generateLetterNumber(template: TemplateDefinition | null, fields: Record<string, string>) {
   const number = cleanText(fields.nomor);
   if (number) return number;
-  const date = fields.tanggal && isIsoDate(fields.tanggal) ? new Date(`${fields.tanggal}T00:00:00`) : new Date();
-  const month = romanMonths[date.getMonth()];
-  return `001/${template?.kode ?? "SM"}/${month}/${date.getFullYear()}`;
+  const source = fields.tanggal && isIsoDate(fields.tanggal) ? fields.tanggal : isoToday();
+  const [year, month] = source.split("-").map(Number);
+  return `001/${template?.kode ?? "SM"}/${romanMonths[month - 1]}/${year}`;
+}
+
+export function dateRange(start?: string, end?: string) {
+  const from = formatDate(start);
+  const valid = Boolean(start && end && isIsoDate(start) && isIsoDate(end) && end >= start);
+  return { from, to: valid ? formatDate(end) : "…" };
 }
 
 export function recipientOf(template: TemplateDefinition | null, fields: Record<string, string>) {
@@ -68,6 +75,7 @@ export type LetterModel = {
   closing: string;
   signatureName: string;
   signatureRole: string;
+  cosign?: { name: string; role: string };
 };
 
 function value(fields: Record<string, string>, key: string, fallback = "…") {
@@ -92,6 +100,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
 
   const letterNumber = generateLetterNumber(template, fields);
   const dateLine = formatDateLine(fields.tempat, fields.tanggal);
+  const period = dateRange(fields.tanggal_mulai, fields.tanggal_selesai);
 
   switch (template.id) {
     case "surat-kuasa":
@@ -116,6 +125,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         closing: "Demikian surat kuasa ini dibuat untuk dapat dipergunakan sebagaimana mestinya.",
         signatureName: value(fields, "nama_pemberi_kuasa"),
         signatureRole: "Pemberi Kuasa",
+        cosign: { name: value(fields, "nama_penerima_kuasa"), role: "Penerima Kuasa" },
       };
     case "surat-pernyataan":
       return {
@@ -218,7 +228,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         paragraphs: [
           "Pada hari ini telah dibuat perjanjian sewa-menyewa antara Pihak Pertama dan Pihak Kedua atas objek sewa yang disebutkan di bawah.",
           `Objek sewa berupa ${value(fields, "objek_sewa")} yang berlokasi di ${value(fields, "alamat_properti")}.`,
-          `Harga sewa disepakati sebesar ${value(fields, "harga_sewa")} untuk jangka waktu ${value(fields, "jangka_waktu")} terhitung mulai ${formatDate(fields.tanggal_mulai)} sampai ${formatDate(fields.tanggal_selesai)}.`,
+          `Harga sewa disepakati sebesar ${value(fields, "harga_sewa")} untuk jangka waktu ${value(fields, "jangka_waktu")} terhitung mulai ${period.from} sampai ${period.to}.`,
           "Kedua belah pihak sepakat untuk mematuhi seluruh ketentuan yang tertulis dalam perjanjian ini.",
         ],
         details: [
@@ -232,11 +242,12 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         bullets: [
           `Objek: ${value(fields, "objek_sewa")}`,
           `Harga: ${value(fields, "harga_sewa")}`,
-          `Periode: ${formatDate(fields.tanggal_mulai)} - ${formatDate(fields.tanggal_selesai)}`,
+          `Periode: ${period.from} sampai ${period.to}`,
         ],
         closing: "Surat perjanjian ini dibuat rangkap dua dan memiliki kekuatan hukum yang sama.",
         signatureName: value(fields, "nama_pemilik"),
         signatureRole: "Pihak Pertama",
+        cosign: { name: value(fields, "nama_penyewa"), role: "Pihak Kedua" },
       };
     case "surat-lamaran-kerja":
       return {
@@ -272,7 +283,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         subject: "Surat Izin",
         paragraphs: [
           `Bersama surat ini saya mengajukan izin kepada ${value(fields, "instansi")} untuk ${value(fields, "keperluan")}.`,
-          `Izin berlaku mulai ${formatDate(fields.tanggal_mulai)} sampai ${formatDate(fields.tanggal_selesai)} dengan alasan ${value(fields, "alasan")}.`,
+          `Izin berlaku mulai ${period.from} sampai ${period.to} dengan alasan ${value(fields, "alasan")}.`,
           "Demikian permohonan izin ini saya sampaikan untuk dapat dimaklumi.",
         ],
         details: [
@@ -284,7 +295,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         ],
         bullets: [
           `Keperluan: ${value(fields, "keperluan")}`,
-          `Periode: ${formatDate(fields.tanggal_mulai)} - ${formatDate(fields.tanggal_selesai)}`,
+          `Periode: ${period.from} sampai ${period.to}`,
         ],
         closing: "Atas perhatian dan izin yang diberikan, saya ucapkan terima kasih.",
         signatureName: value(fields, "nama"),

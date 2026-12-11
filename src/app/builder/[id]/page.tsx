@@ -5,7 +5,7 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
 import { getTemplateById, isTemplateId, meteraiNote, needsMeterai } from "@/lib/templates";
-import { isNikField, validateField } from "@/lib/validate";
+import { isNikField, isoToday, validateField } from "@/lib/validate";
 import { displayToIso, isIsoDate, isoToDisplay } from "@/lib/time";
 import LetterSheet from "@/components/letter-sheet";
 import Envelope from "@/components/envelope";
@@ -15,7 +15,7 @@ const defaultValueForField = (key: string) => {
   const values: Record<string, string> = {
     nomor: "",
     tempat: "",
-    tanggal: new Date().toISOString().slice(0, 10),
+    tanggal: isoToday(),
     tanggal_lahir: "",
     tanggal_masuk: "",
     tanggal_efektif: "",
@@ -74,7 +74,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const previewFields = useMemo(() => {
     const shown = { ...fields };
     (template?.fields ?? []).forEach((field) => {
-      if (isNikField(field) && errors[field.key]) shown[field.key] = "";
+      if ((isNikField(field) || field.type === "date") && errors[field.key]) shown[field.key] = "";
     });
     return shown;
   }, [template, fields, errors]);
@@ -134,7 +134,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-    const focusField = (key: string) => {
+  const focusField = (key: string) => {
     const node = document.getElementById(`f-${key}`);
     node?.scrollIntoView({ behavior: "smooth", block: "center" });
     node?.focus({ preventScroll: true });
@@ -200,7 +200,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                       <button type="button" className="summary__link" onClick={() => focusField(field.key)}>
                         {field.label}
                       </button>
-                      <span>{errors[field.key]}</span>
+                      : {errors[field.key]}
                     </li>
                   ))}
               </ul>
@@ -234,47 +234,53 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                     {field.label}
                     <span className="field__opt">{field.required ? "wajib" : "opsional"}</span>
                   </label>
-                  {field.type === "textarea" ? (
-                    <textarea
-                      {...common}
-                      className="field__input field__area"
-                      placeholder={field.placeholder}
-                      onChange={(event) => handleChange(field.key, event.target.value)}
-                    />
-                  ) : field.type === "date" ? (
-                    <input
-                      {...common}
-                      value={isoToDisplay(fields[field.key] ?? "")}
-                      className="field__input fig"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="hh/bb/tttt"
-                      maxLength={10}
-                      onChange={(event) => handleChange(field.key, displayToIso(event.target.value))}
-                      autoComplete="off"
-                    />
-                  ) : (
-                    <input
-                      {...common}
-                      className="field__input"
-                      type={field.type}
-                      placeholder={
-                        field.key === "nomor" ? `Otomatis, contoh ${generateLetterNumber(template, fields)}` : field.placeholder
-                      }
-                      onChange={(event) => handleChange(field.key, event.target.value)}
-                      autoComplete="off"
-                    />
-                  )}
-                  {hint ? (
-                    <p className="field__hint" id={`h-${field.key}`}>
-                      {hint}
-                    </p>
-                  ) : null}
-                  {message ? (
-                    <p className="field__error" id={`e-${field.key}`}>
-                      {message}
-                    </p>
-                  ) : null}
+                  <div className="field__body">
+                    {field.type === "textarea" ? (
+                      <textarea
+                        {...common}
+                        className="field__input field__area"
+                        placeholder={field.placeholder}
+                        onChange={(event) => handleChange(field.key, event.target.value)}
+                      />
+                    ) : field.type === "date" ? (
+                      <input
+                        {...common}
+                        value={isoToDisplay(fields[field.key] ?? "")}
+                        className="field__input fig"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="hh/bb/tttt"
+                        maxLength={10}
+                        onChange={(event) => handleChange(field.key, displayToIso(event.target.value))}
+                        autoComplete="off"
+                      />
+                    ) : (
+                      <input
+                        {...common}
+                        className="field__input"
+                        type={field.type}
+                        placeholder={
+                          field.key === "nomor"
+                            ? field.required
+                              ? `Contoh ${generateLetterNumber(template, {})}`
+                              : `Kosongkan untuk nomor otomatis ${generateLetterNumber(template, fields)}`
+                            : field.placeholder
+                        }
+                        onChange={(event) => handleChange(field.key, event.target.value)}
+                        autoComplete="off"
+                      />
+                    )}
+                    {hint ? (
+                      <p className="field__hint" id={`h-${field.key}`}>
+                        {hint}
+                      </p>
+                    ) : null}
+                    {message ? (
+                      <p className="field__error" id={`e-${field.key}`}>
+                        {message}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               );
             })}

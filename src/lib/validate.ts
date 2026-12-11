@@ -1,14 +1,12 @@
 import type { TemplateField } from "./templates";
-import { isIsoDate } from "./time";
+import { isIsoDate, wibParts } from "./time";
 
 export const MAX_TEXT = 120;
 export const MAX_AREA = 600;
 
-export function isoToday() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+export function isoToday(now = new Date()) {
+  const { year, month, day } = wibParts(now);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 export function isNikField(field: TemplateField) {
@@ -20,9 +18,12 @@ export function validateField(
   fields: Record<string, string>,
 ): string | null {
   const raw = (fields[field.key] ?? "").trim();
-  if (!raw) return field.required ? `${field.label} wajib diisi.` : null;
+  if (!raw) return field.required ? "Wajib diisi." : null;
 
   if (field.type === "date") {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw) && !isIsoDate(raw)) {
+      return "Tanggal itu tidak ada di kalender. Periksa hari dan bulannya.";
+    }
     if (!isIsoDate(raw)) return "Tanggal belum lengkap. Tulis hh/bb/tttt, contoh 17/08/2026.";
     const year = Number(raw.slice(0, 4));
     if (year < 1900 || year > 2100) {

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import type { TemplateDefinition } from "@/lib/templates";
 import type { LetterModel } from "@/lib/letter";
 import { cleanText } from "@/lib/letter";
+import { needsMeterai } from "@/lib/templates";
 
 type LetterSheetProps = {
   template: TemplateDefinition | null;
@@ -52,7 +53,6 @@ export default function LetterSheet({
       </header>
 
       <Title className="sheet__title">{template?.title ?? "Surat"}</Title>
-      {template ? <p className="sheet__sub">{template.description}</p> : null}
 
       <hr className="sheet__rule" />
 
@@ -120,12 +120,30 @@ export default function LetterSheet({
         <p>{model.closing}</p>
       </div>
 
-      <div className="sheet__sign">
+      <div className="sheet__sign" data-pair={model.cosign ? "yes" : undefined}>
+        {model.cosign ? (
+          <div className="sheet__sign-block">
+            <p>Menyetujui,</p>
+            <div className="sheet__space" />
+            <p className="sheet__name">
+              <Filled value={model.cosign.name} />
+            </p>
+            <p className="sheet__role">{model.cosign.role}</p>
+          </div>
+        ) : null}
         <div className="sheet__sign-block">
           <p>
             <Filled value={model.dateLine} />
           </p>
-          <div className="sheet__space" />
+          <div className="sheet__space">
+            {template && needsMeterai(template.id) ? (
+              <span className="meterai" aria-label="Tempat meterai 10.000">
+                Meterai
+                <br />
+                10.000
+              </span>
+            ) : null}
+          </div>
           <p className="sheet__name">
             <Filled value={model.signatureName} />
           </p>

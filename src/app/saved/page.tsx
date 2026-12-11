@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { buildLetterModel, cloneFields, recipientOf } from "@/lib/letter";
 import { useDocumentStore, type SavedDocument } from "@/lib/store";
 import { getTemplateById } from "@/lib/templates";
+import { handoverSteps } from "@/lib/handover";
 import { PostStamp, StateStamp, todayParts } from "@/components/stamp";
 import { wibDateTime } from "@/lib/time";
 
@@ -81,13 +82,23 @@ export default function SavedPage() {
               const template = getTemplateById(document.templateId);
               const model = buildLetterModel(template, document.fields);
               const created = new Date(document.createdAt);
+              const steps = handoverSteps(template, document.fields, model);
+              const checks = document.checks ?? [];
+              const open = steps.filter((step) => !checks.includes(step.key));
+              const due = open.find((step) => step.due)?.due;
               return (
                 <li className="entry" key={document.id}>
                   <div className="entry__main">
-                    <h2 className="entry__title">{template?.title ?? document.templateName}</h2>
+                    <h2 className="entry__title">{document.templateName}</h2>
                     <p className="entry__sub fig">Nomor {model.letterNumber}</p>
                     <p className="entry__meta fig">
                       Disimpan {wibDateTime(created)}
+                    </p>
+                    <p className="entry__ready" data-late={due?.late ? "yes" : "no"}>
+                      {open.length === 0
+                        ? "Siap diserahkan"
+                        : `Sebelum diserahkan: ${steps.length - open.length} dari ${steps.length} beres`}
+                      {due ? `, ${due.late ? due.note : `batas ${due.note}`}` : ""}
                     </p>
                     {recipientOf(template, document.fields) !== "…" ? (
                       <p className="entry__to">
