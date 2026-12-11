@@ -29,7 +29,7 @@ export default function SiteNav() {
             aria-current={active ? "page" : undefined}
           >
             {item.label}
-            {item.badge ? <span className="nav__count">{item.badge}</span> : null}
+            {item.badge ? <span className="nav__count">{`(${item.badge} surat)`}</span> : null}
           </Link>
         );
       })}

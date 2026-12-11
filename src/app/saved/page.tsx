@@ -55,7 +55,7 @@ export default function SavedPage() {
       <div className="page-head">
         <h1>Arsip surat</h1>
         <p className="page-lede">
-          Setiap surat yang disimpan tetap dalam amplopnya, lengkap dengan cap Tersimpan atau Diekspor.
+          Setiap surat yang disimpan tetap dalam amplopnya, bertanda Tersimpan atau Sudah diekspor.
           Data hanya ada di peramban ini.
         </p>
       </div>

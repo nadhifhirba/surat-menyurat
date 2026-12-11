@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { TemplateDefinition } from "@/lib/templates";
 import type { LetterModel } from "@/lib/letter";
 import { cleanText } from "@/lib/letter";
@@ -10,8 +11,17 @@ type LetterSheetProps = {
 };
 
 function Filled({ value }: { value: string }) {
-  if (value !== "…") return <>{value}</>;
-  return <span className="sheet__fill">{value}</span>;
+  const parts = value.split("…");
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <span className="blank" role="img" aria-label="belum diisi" /> : null}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 export default function LetterSheet({
@@ -35,7 +45,7 @@ export default function LetterSheet({
           <span className="sheet__no-label">Nomor</span>
           {model.letterNumber}
         </p>
-</header>
+      </header>
 
       <Title className="sheet__title">{template?.title ?? "Surat"}</Title>
       {template ? <p className="sheet__sub">{template.description}</p> : null}
@@ -71,14 +81,16 @@ export default function LetterSheet({
 
       <div className="sheet__body">
         {model.paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+          <p key={index}>
+            <Filled value={paragraph} />
+          </p>
         ))}
       </div>
 
       {model.details.length > 0 ? (
         <dl className="sheet__details">
           {model.details.map((item, index) => (
-            <div key={`${item.label}-${index}`}>
+            <div key={index}>
               <dt>{item.label}</dt>
               <dd>
                 <Filled value={item.value} />
@@ -88,10 +100,12 @@ export default function LetterSheet({
         </dl>
       ) : null}
 
-      {model.bullets.length > 0 ? (
+      {model.bullets.length > 1 ? (
         <ul className="sheet__list">
           {model.bullets.map((bullet, index) => (
-            <li key={index}>{bullet}</li>
+            <li key={index}>
+              <Filled value={bullet} />
+            </li>
           ))}
         </ul>
       ) : null}
@@ -102,10 +116,16 @@ export default function LetterSheet({
 
       <div className="sheet__sign">
         <div className="sheet__sign-block">
-          <p>{model.dateLine}</p>
+          <p>
+            <Filled value={model.dateLine} />
+          </p>
           <div className="sheet__space" />
-          <p className="sheet__name">{model.signatureName}</p>
-          <p className="sheet__role">{model.signatureRole}</p>
+          <p className="sheet__name">
+            <Filled value={model.signatureName} />
+          </p>
+          <p className="sheet__role">
+            <Filled value={model.signatureRole} />
+          </p>
         </div>
       </div>
     </article>

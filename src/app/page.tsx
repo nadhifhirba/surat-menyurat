@@ -1,19 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { PostStamp, Postmark, todayParts } from "@/components/stamp";
-import { templates } from "@/lib/templates";
+import { useMemo, useState } from "react";
+import { PostStamp } from "@/components/stamp";
+import { generateLetterNumber } from "@/lib/letter";
+import {
+  meteraiNote,
+  needsMeterai,
+  plainLabel,
+  templates,
+  type TemplateDefinition,
+} from "@/lib/templates";
 
 const NBSP = "\u00a0";
+
+function MiniLetter({ template }: { template: TemplateDefinition }) {
+  return (
+    <div className="mini" aria-hidden="true">
+      <div className="mini__stamp">
+        <PostStamp kode={template.kode} date="12.26" />
+      </div>
+      <p className="mini__no fig">{generateLetterNumber(template, {})}</p>
+      <p className="mini__title">{template.title}</p>
+      <span className="mini__rule" />
+      <span className="mini__line" style={{ width: "88%" }} />
+      <span className="mini__line" style={{ width: "96%" }} />
+      <span className="mini__line" style={{ width: "72%" }} />
+      <span className="mini__gap" />
+      <span className="mini__line" style={{ width: "92%" }} />
+      <span className="mini__line" style={{ width: "64%" }} />
+      <span className="mini__sign" />
+    </div>
+  );
+}
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState(templates[0].id);
-  const [today, setToday] = useState<ReturnType<typeof todayParts> | null>(null);
-
-  useEffect(() => setToday(todayParts()), []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -28,7 +51,8 @@ export default function HomePage() {
   }, [query]);
 
   const filtering = query.trim().length > 0;
-  const activeId = filtered.some((template) => template.id === openId) ? openId : filtered[0]?.id;
+  const activeId =
+    openId === "" ? "" : filtered.some((template) => template.id === openId) ? openId : (filtered[0]?.id ?? "");
 
   return (
     <div className="home">
@@ -71,64 +95,56 @@ export default function HomePage() {
 
       {filtered.length > 0 ? (
         <ul className="drawer">
-          {filtered.map((template, index) => {
+          {filtered.map((template) => {
             const open = template.id === activeId;
             return (
-              <li
-                className="folder"
-                data-open={open}
-                data-tone={template.tone}
-                key={template.id}
-                style={{ "--shade": index % 8 } as CSSProperties}
-              >
-                <span className="folder__tab fig" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h2 className="folder__name">
-                  <button
-                    type="button"
-                    className="folder__toggle"
-                    aria-expanded={open}
-                    aria-controls={`panel-${template.id}`}
-                    onClick={() => setOpenId(template.id)}
-                  >
-                    <span className="folder__title">{template.title}</span>
-                    <span className="folder__count fig">
-                      {template.fields.length}
-                      {NBSP}bidang
-                    </span>
-                    <span className="folder__chev" aria-hidden="true" />
-                  </button>
-                </h2>
+              <li className="folder" data-open={open} key={template.id}>
+                <div className="folder__row">
+                  <h2 className="folder__name">
+                    <button
+                      type="button"
+                      className="folder__toggle"
+                      aria-expanded={open}
+                      aria-controls={`panel-${template.id}`}
+                      onClick={() => setOpenId(open ? "" : template.id)}
+                    >
+                      <span className="folder__title">{template.title}</span>
+                      <span className="folder__sum">{template.description}</span>
+                      <span className="folder__chev" aria-hidden="true" />
+                    </button>
+                  </h2>
+                  <span className="folder__count fig">
+                    {template.fields.length}
+                    {NBSP}isian
+                  </span>
+                  <Link
+                      className="btn btn--sm folder__go"
+                      data-hidden={open}
+                      tabIndex={open ? -1 : undefined}
+                      aria-hidden={open || undefined}
+                      href={`/builder/${template.id}`}
+                      aria-label={`Buat ${template.title}`}
+                    >
+                      Buat
+                    </Link>
+                </div>
                 {open ? (
                   <div className="folder__panel" id={`panel-${template.id}`}>
                     <div className="folder__lead">
-                      <p className="folder__code fig" aria-hidden="true">
-                        {template.kode}
-                      </p>
-                      <p className="folder__desc">{template.description}</p>
-                      <p className="folder__fields">
-                        {template.fields
-                          .slice(0, 4)
-                          .map((field) => field.label)
-                          .join(", ")}
-                        , dan{NBSP}lainnya.
-                      </p>
+                      <p className="folder__lede">Isian yang diminta</p>
+                      <ul className="folder__fields">
+                        {template.fields.map((field) => (
+                          <li key={field.key}>{plainLabel(field.label)}</li>
+                        ))}
+                      </ul>
+                      {needsMeterai(template.id) ? (
+                        <p className="folder__note">{meteraiNote}</p>
+                      ) : null}
                       <Link className="btn btn--primary btn--lg" href={`/builder/${template.id}`}>
-                        Isi {template.title}
+                        Buat {template.title}
                       </Link>
                     </div>
-                    <div className="folder__env" aria-hidden="true">
-                      <p className="front__label">Blangko</p>
-                      <p className="front__title">{template.title}</p>
-                      <p className="front__line">Surabaya</p>
-                      {today ? (
-                        <div className="front__marks">
-                          <PostStamp kode={template.kode} date={today.short} />
-                          <Postmark date={today.long} />
-                        </div>
-                      ) : null}
-                    </div>
+                    <MiniLetter template={template} />
                   </div>
                 ) : null}
               </li>

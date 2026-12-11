@@ -171,25 +171,23 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   return (
     <div className="view-page">
       <div className="bar">
-        <Link href="/saved" className="btn btn--quiet btn--sm">
-          Arsip
-        </Link>
-        <Link href={`/builder/${document.id}`} className="btn btn--quiet btn--sm">
-          Edit
-        </Link>
-        <button type="button" className="btn btn--quiet btn--sm" onClick={duplicateDocument}>
-          Duplikat
-        </button>
-        <button type="button" className="btn btn--quiet btn--sm" onClick={handleCopy}>
-          {copyLabel}
-        </button>
-        <button type="button" className="btn btn--quiet btn--sm" onClick={() => window.print()}>
-          Cetak
-        </button>
-        <span className="bar__spacer" aria-hidden="true" />
         <button type="button" className="btn btn--primary" onClick={handlePdf}>
           Ekspor PDF
         </button>
+        <Link href={`/builder/${document.id}`} className="btn btn--quiet">
+          Edit surat
+        </Link>
+        <div className="bar__more">
+          <button type="button" className="textbtn" onClick={duplicateDocument}>
+            Duplikat
+          </button>
+          <button type="button" className="textbtn" onClick={handleCopy}>
+            {copyLabel}
+          </button>
+          <button type="button" className="textbtn" onClick={() => window.print()}>
+            Cetak
+          </button>
+        </div>
       </div>
 
       <p className="sr-only" role="status" aria-live="polite">
@@ -226,7 +224,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         </div>
         {document.exportedAt ? (
           <div>
-            <dt>Diekspor</dt>
+            <dt>Terakhir diekspor</dt>
             <dd>
               {new Date(document.exportedAt).toLocaleString("id-ID", {
                 dateStyle: "long",
@@ -235,17 +233,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
             </dd>
           </div>
         ) : null}
-        <div>
-          <dt>ID dokumen</dt>
-          <dd className="record__id">{document.id}</dd>
-        </div>
       </dl>
-
-      <div className="export-dock">
-        <button type="button" className="btn btn--primary" onClick={handlePdf}>
-          Ekspor PDF
-        </button>
-      </div>
     </div>
   );
 }

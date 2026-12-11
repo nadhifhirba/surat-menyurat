@@ -12,7 +12,7 @@ type EnvelopeProps = {
 
 export default function Envelope({ kode, to, city, date, state, children }: EnvelopeProps) {
   const today = todayParts(date);
-  const place = city || "Surabaya";
+  const place = city ?? "";
   const filled = to !== "…";
   return (
     <div className="env">
@@ -20,12 +20,18 @@ export default function Envelope({ kode, to, city, date, state, children }: Enve
       <div className="env__face">
         <div className="env__address">
           <p className="env__label">Kepada</p>
-          <p className={filled ? "env__to" : "env__to env__to--blank"}>{to}</p>
-          <p className="env__city">{place}</p>
+          {filled ? (
+            <p className="env__to">{to}</p>
+          ) : (
+            <p className="env__to">
+              <span className="blank blank--long" role="img" aria-label="penerima belum diisi" />
+            </p>
+          )}
+          {place ? <p className="env__city">{place}</p> : null}
         </div>
         <div className="env__marks">
           <PostStamp kode={kode} date={today.short} />
-          <Postmark date={today.long} city={place} />
+          <Postmark date={today.long} city={place || "Amplop"} />
         </div>
         <StateStamp state={state} />
       </div>

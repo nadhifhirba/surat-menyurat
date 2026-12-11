@@ -205,3 +205,19 @@ export function getTemplateById(id: string) {
 export function isTemplateId(id: string) {
   return Boolean(templateMap[id]);
 }
+
+const keepUpper = new Set(["NIK", "HP"]);
+
+export function plainLabel(label: string) {
+  return label
+    .split(" ")
+    .map((word) => (keepUpper.has(word) ? word : word.toLowerCase()))
+    .join(" ");
+}
+
+export function needsMeterai(id: string) {
+  return id === "surat-kuasa" || id === "surat-pernyataan" || id === "surat-perjanjian-sewa";
+}
+
+export const meteraiNote =
+  "Surat ini biasanya perlu meterai saat ditandatangani. Blangko hanya membantu menulis dan bukan nasihat hukum.";

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 import "@fontsource/courier-prime/latin-400.css";
 import "@fontsource/courier-prime/latin-700.css";
 import SiteNav from "@/components/site-nav";
@@ -11,7 +12,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Amplop, blangko surat resmi yang terisi langsung",
   description:
-    "Delapan blangko surat resmi Indonesia. Isi bidangnya, lihat suratnya keluar dari amplop, lalu ekspor PDF atau simpan ke arsip.",
+    "Delapan blangko surat resmi Indonesia. Isi kolomnya, lihat suratnya keluar dari amplop, lalu ekspor PDF atau simpan ke arsip.",
 };
 
 export const viewport: Viewport = {

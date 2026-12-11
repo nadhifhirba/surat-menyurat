@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
 import { useDocumentStore } from "@/lib/store";
-import { getTemplateById, isTemplateId } from "@/lib/templates";
+import { getTemplateById, isTemplateId, meteraiNote, needsMeterai } from "@/lib/templates";
 import { validateField } from "@/lib/validate";
 import LetterSheet from "@/components/letter-sheet";
 import Envelope from "@/components/envelope";
@@ -50,6 +50,8 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const [fields, setFields] = useState<Record<string, string>>(initialFields);
   const [savedId, setSavedId] = useState(savedDocument?.id ?? "");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [attempted, setAttempted] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setFields(initialFields);
@@ -85,7 +87,16 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     : "draft";
 
   const handleSave = () => {
-    if (!template || errorKeys.length > 0) return;
+    if (!template) return;
+    if (errorKeys.length > 0) {
+      setAttempted(true);
+      window.setTimeout(() => {
+        summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        summaryRef.current?.focus({ preventScroll: true });
+      }, 0);
+      return;
+    }
+    setAttempted(false);
     if (persisted) {
       updateDocument(persisted.id, {
         templateId: template.id,
@@ -117,22 +128,30 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const optionalCount = template.fields.filter((field) => !field.required).length;
+    const focusField = (key: string) => {
+    const node = document.getElementById(`f-${key}`);
+    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+    node?.focus({ preventScroll: true });
+  };
+  const hintFor = (key: string, label: string) => {
+    if (/^nik/.test(key) || /^NIK/.test(label)) return "16 digit angka, tanpa spasi.";
+    return null;
+  };
 
   return (
     <div>
       <div className="page-head">
-        <h1>Isi blangko {template.title}</h1>
+        <h1>Buat {template.title}</h1>
         <p className="page-lede">
-          Setiap ketikan langsung masuk ke surat dalam amplop. Bidang yang belum diisi tampil
-          sebagai titik-titik.
+          Surat ikut terisi setiap kali Anda mengetik. Isian yang kosong tampil sebagai garis
+          putus-putus.
         </p>
         <div className="page-tools">
           <Link href="/" className="btn btn--quiet btn--sm">
             Ganti blangko
           </Link>
           <span className="page-meta fig">
-            {savedDocument ? "Mengedit surat tersimpan" : "Surat baru"}, {template.fields.length} bidang
+            {savedDocument ? "Mengedit surat tersimpan" : "Surat baru"}, {template.fields.length} isian
           </span>
         </div>
       </div>
@@ -159,21 +178,43 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
       <div className="builder">
         <div className={activeTab === "form" ? "blangko" : "blangko tab-hidden"}>
           <div className="blangko__head">
-            <h2 className="blangko__title">Data surat</h2>
-            {optionalCount > 0 ? (
-              <p className="blangko__count fig">{optionalCount} bidang boleh kosong</p>
-            ) : null}
+            <h2 className="blangko__title">Isian surat</h2>
           </div>
 
+          {attempted && errorKeys.length > 0 ? (
+            <div className="summary" role="alert" tabIndex={-1} ref={summaryRef}>
+              <p className="summary__title">
+                Surat belum bisa disimpan. Perbaiki {errorKeys.length} isian ini:
+              </p>
+              <ul className="summary__list">
+                {template.fields
+                  .filter((field) => errors[field.key])
+                  .map((field) => (
+                    <li key={field.key}>
+                      <button type="button" className="summary__link" onClick={() => focusField(field.key)}>
+                        {field.label}
+                      </button>
+                      <span>{errors[field.key]}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {needsMeterai(template.id) ? <p className="blangko__note">{meteraiNote}</p> : null}
+
           <div className="blangko__fields">
-            {template.fields.map((field) => {
+            {[...template.fields.filter((f) => f.key !== "nomor"), ...template.fields.filter((f) => f.key === "nomor")].map((field) => {
               const message =
-                touched[field.key] || (fields[field.key] ?? "").length > 0 ? errors[field.key] : undefined;
+                attempted || touched[field.key] || (fields[field.key] ?? "").length > 0
+                  ? errors[field.key]
+                  : undefined;
+              const hint = hintFor(field.key, field.label);
               const common = {
                 id: `f-${field.key}`,
                 "aria-required": field.required || undefined,
                 "aria-invalid": message ? true : undefined,
-                "aria-describedby": message ? `e-${field.key}` : undefined,
+                "aria-describedby": [message ? `e-${field.key}` : "", hint ? `h-${field.key}` : ""].filter(Boolean).join(" ") || undefined,
                 "data-filled": (fields[field.key] ?? "").length > 0 ? "yes" : "no",
                 value: fields[field.key] ?? "",
                 onBlur: () => markTouched(field.key),
@@ -185,7 +226,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                 >
                   <label className="field__label" htmlFor={`f-${field.key}`}>
                     {field.label}
-                    {field.required ? null : <span className="field__opt">opsional</span>}
+                    <span className="field__opt">{field.required ? "wajib" : "opsional"}</span>
                   </label>
                   {field.type === "textarea" ? (
                     <textarea
@@ -200,12 +241,17 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                       className="field__input"
                       type={field.type}
                       placeholder={
-                        field.key === "nomor" ? generateLetterNumber(template, fields) : field.placeholder
+                        field.key === "nomor" ? `Otomatis, contoh ${generateLetterNumber(template, fields)}` : field.placeholder
                       }
                       onChange={(event) => handleChange(field.key, event.target.value)}
                       autoComplete="off"
                     />
                   )}
+                  {hint ? (
+                    <p className="field__hint" id={`h-${field.key}`}>
+                      {hint}
+                    </p>
+                  ) : null}
                   {message ? (
                     <p className="field__error" id={`e-${field.key}`}>
                       {message}
@@ -221,7 +267,6 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
               type="button"
               className="btn btn--primary"
               onClick={handleSave}
-              disabled={errorKeys.length > 0}
               aria-describedby="save-reason"
             >
               {persisted ? "Perbarui surat" : "Simpan surat"}
@@ -233,19 +278,34 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
             ) : null}
             <p className="blangko__reason" id="save-reason" role="status">
               {errorKeys.length > 0
-                ? `Belum bisa disimpan: ${errorKeys.length} bidang perlu diperbaiki.`
+                ? attempted
+                  ? `${errorKeys.length} isian perlu diperbaiki, lihat daftar di atas.`
+                  : `${errorKeys.length} isian masih kosong atau salah. Tekan simpan untuk melihat daftarnya.`
                 : unchanged
-                  ? "Surat sudah tersimpan."
-                  : "Semua bidang wajib sudah terisi."}
+                  ? "Surat sudah tersimpan di peramban ini."
+                  : "Semua isian wajib sudah terisi."}
             </p>
           </div>
         </div>
 
-        <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"}>
+        <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"} aria-label="Pratinjau surat">
           <Envelope kode={template.kode} to={recipientOf(template, fields)} city={fields.tempat?.trim()} date={letterDate(fields.tanggal)} state={letterState}>
             <LetterSheet template={template} model={model} fields={fields} />
           </Envelope>
         </aside>
+
+        <div className="peek">
+          <button
+            type="button"
+            className="btn btn--quiet"
+            onClick={() => {
+              setActiveTab(activeTab === "form" ? "preview" : "form");
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            {activeTab === "form" ? "Lihat surat" : "Kembali ke isian"}
+          </button>
+        </div>
       </div>
     </div>
   );

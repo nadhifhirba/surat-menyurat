@@ -18,6 +18,12 @@ const monthNames = [
 
 const romanMonths = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
+export function inline(text: string) {
+  if (text === "…") return text;
+  const trimmed = text.trim().replace(/[.\s]+$/, "");
+  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+}
+
 export function cleanText(value: string | undefined) {
   return (value ?? "").trim();
 }
@@ -95,7 +101,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
         subject: "Surat Kuasa",
         paragraphs: [
           "Yang bertanda tangan di bawah ini, saya selaku Pemberi Kuasa memberikan wewenang penuh kepada pihak yang disebutkan di bawah untuk mewakili dan melakukan urusan sesuai keperluan yang tercantum.",
-          `Kuasa ini diberikan untuk ${value(fields, "keperluan_kuasa")} dan berlaku sejak surat ini ditandatangani sampai urusan tersebut selesai dilaksanakan.`,
+          `Kuasa ini diberikan untuk ${inline(value(fields, "keperluan_kuasa"))} dan berlaku sejak surat ini ditandatangani sampai urusan tersebut selesai dilaksanakan.`,
           "Segala tindakan yang dilakukan oleh Penerima Kuasa dalam batas kewenangan surat ini menjadi tanggung jawab Pemberi Kuasa.",
         ],
         details: [
@@ -106,7 +112,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
           { label: "NIK", value: value(fields, "nik_penerima_kuasa") },
           { label: "Alamat", value: value(fields, "alamat_penerima_kuasa") },
         ],
-        bullets: [value(fields, "keperluan_kuasa")],
+        bullets: [],
         closing: "Demikian surat kuasa ini dibuat untuk dapat dipergunakan sebagaimana mestinya.",
         signatureName: value(fields, "nama_pemberi_kuasa"),
         signatureRole: "Pemberi Kuasa",
@@ -177,7 +183,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
           { label: "Jabatan", value: value(fields, "jabatan") },
           { label: "Departemen", value: value(fields, "departemen") },
         ],
-        bullets: [`Tanggal Efektif: ${formatDate(fields.tanggal_efektif)}`],
+        bullets: [],
         closing: "Demikian surat ini saya buat dengan penuh pertimbangan dan kesadaran.",
         signatureName: value(fields, "nama"),
         signatureRole: "Yang Mengundurkan Diri",
@@ -199,7 +205,7 @@ export function buildLetterModel(template: TemplateDefinition | null, fields: Re
           { label: "Kontak", value: value(fields, "kontak") },
           { label: "Lampiran", value: value(fields, "lampiran", "-") },
         ],
-        bullets: [value(fields, "keperluan")],
+        bullets: [],
         closing: "Demikian permohonan ini saya sampaikan. Atas perhatian dan kebijaksanaannya saya ucapkan terima kasih.",
         signatureName: value(fields, "nama"),
         signatureRole: "Pemohon",

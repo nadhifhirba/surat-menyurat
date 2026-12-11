@@ -1,9 +1,9 @@
 export type LetterState = "draft" | "tersimpan" | "diekspor";
 
 export const stateLabel: Record<LetterState, string> = {
-  draft: "Draft",
+  draft: "Draf",
   tersimpan: "Tersimpan",
-  diekspor: "Diekspor",
+  diekspor: "Sudah diekspor",
 };
 
 export function todayParts(date = new Date()) {
@@ -34,7 +34,7 @@ export function Postmark({ date, city = "Surabaya" }: { date: string; city?: str
 
 export function StateStamp({ state }: { state: LetterState }) {
   return (
-    <span className="state" data-state={state} key={state}>
+    <span className="state" data-state={state}>
       {stateLabel[state]}
     </span>
   );
