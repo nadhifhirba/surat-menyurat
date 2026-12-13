@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource-variable/archivo/wght.css";
@@ -11,12 +12,15 @@ import Wordmark from "@/components/wordmark";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Amplop' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: "Amplop, blangko surat resmi yang terisi langsung",
   description:
     "Delapan blangko surat resmi Indonesia. Isi kolomnya, lihat suratnya keluar dari amplop, lalu ekspor PDF atau simpan ke arsip.",
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: "device-width",
   initialScale: 1,
   themeColor: "#c8a46b",
@@ -26,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
+        <SwRegister />
         <StoreHydrator />
         <a href="#content" className="skip-link">
           Lewati ke konten utama
