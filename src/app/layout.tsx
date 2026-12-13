@@ -12,7 +12,7 @@ import Wordmark from "@/components/wordmark";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Amplop' },
+  appleWebApp: { capable: true, title: 'Amplop', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: "Amplop, blangko surat resmi yang terisi langsung",
   description:
