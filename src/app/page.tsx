@@ -135,9 +135,19 @@ export default function HomePage() {
                   <div className="folder__panel" id={`panel-${template.id}`}>
                     <div className="folder__lead">
                       <p className="folder__lede">Isian yang diminta</p>
+                      <p className="folder__legend">
+                        <span className="req" aria-hidden="true">*</span> wajib diisi, sisanya boleh kosong
+                      </p>
                       <ul className="folder__fields">
                         {template.fields.map((field) => (
-                          <li key={field.key}>{plainLabel(field.label)}</li>
+                          <li key={field.key}>
+                            {plainLabel(field.label)}
+                            {field.required ? (
+                              <span className="req" aria-label="wajib">*</span>
+                            ) : (
+                              <span className="opt">opsional</span>
+                            )}
+                          </li>
                         ))}
                       </ul>
                       {needsMeterai(template.id) ? (

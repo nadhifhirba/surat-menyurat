@@ -8,10 +8,12 @@ export const stateLabel: Record<LetterState, string> = {
   diekspor: "Sudah diekspor",
 };
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
 export function todayParts(date = new Date()) {
   const { day, month } = wibParts(date);
   return {
-    short: `${day}.${String(month).padStart(2, "0")}`,
+    short: `${day} ${MONTHS[month - 1]}`,
     long: date.toLocaleDateString("id-ID", {
       timeZone: WIB,
       day: "numeric",
@@ -42,7 +44,7 @@ export function Postmark({ date, city = "Surabaya" }: { date: string; city?: str
 
 export function StateStamp({ state }: { state: LetterState }) {
   return (
-    <span className="state" data-state={state}>
+    <span className="state" data-state={state} key={state}>
       {stateLabel[state]}
     </span>
   );

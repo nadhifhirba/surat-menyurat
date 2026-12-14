@@ -51,12 +51,16 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const [savedId, setSavedId] = useState(savedDocument?.id ?? "");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [attempted, setAttempted] = useState(false);
-  const summaryRef = useRef<HTMLDivElement>(null);
+  const lastValid = useRef<Record<string, string>>({});
 
   useEffect(() => {
     setFields(initialFields);
     setSavedId(savedDocument?.id ?? "");
   }, [initialFields, savedDocument]);
+
+  useEffect(() => {
+    if (template) document.title = `${template.title} · Amplop`;
+  }, [template]);
 
   const handleChange = (key: string, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -75,7 +79,9 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
   const previewFields = useMemo(() => {
     const shown = { ...fields };
     (template?.fields ?? []).forEach((field) => {
-      if ((isNikField(field) || field.type === "date") && errors[field.key]) shown[field.key] = "";
+      if (!isNikField(field) && field.type !== "date") return;
+      if (errors[field.key]) shown[field.key] = lastValid.current[field.key] ?? "";
+      else lastValid.current[field.key] = fields[field.key] ?? "";
     });
     return shown;
   }, [template, fields, errors]);
@@ -93,14 +99,17 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
       : "tersimpan"
     : "draft";
 
+  const focusField = (key: string) => {
+    const node = document.getElementById(`f-${key}`);
+    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+    node?.focus({ preventScroll: true });
+  };
+
   const handleSave = () => {
     if (!template) return;
     if (errorKeys.length > 0) {
       setAttempted(true);
-      window.setTimeout(() => {
-        summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        summaryRef.current?.focus({ preventScroll: true });
-      }, 0);
+      window.setTimeout(() => focusField(errorKeys[0]), 0);
       return;
     }
     setAttempted(false);
@@ -137,11 +146,6 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const focusField = (key: string) => {
-    const node = document.getElementById(`f-${key}`);
-    node?.scrollIntoView({ behavior: "smooth", block: "center" });
-    node?.focus({ preventScroll: true });
-  };
   const hintFor = (key: string, label: string) => {
     if (/^nik/.test(key) || /^NIK/.test(label)) return "16 digit angka, tanpa spasi.";
     return null;
@@ -189,26 +193,6 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
           <div className="blangko__head">
             <h2 className="blangko__title">Isian surat</h2>
           </div>
-
-          {attempted && errorKeys.length > 0 ? (
-            <div className="summary" role="alert" tabIndex={-1} ref={summaryRef}>
-              <p className="summary__title">
-                Surat belum bisa disimpan. Perbaiki {errorKeys.length} isian ini:
-              </p>
-              <ul className="summary__list">
-                {template.fields
-                  .filter((field) => errors[field.key])
-                  .map((field) => (
-                    <li key={field.key}>
-                      <button type="button" className="summary__link" onClick={() => focusField(field.key)}>
-                        {field.label}
-                      </button>
-                      : {errors[field.key]}
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          ) : null}
 
           {needsMeterai(template.id) ? <p className="blangko__note">{meteraiNote}</p> : null}
 
@@ -306,12 +290,17 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
             <p className="blangko__reason" id="save-reason" role="status">
               {errorKeys.length > 0
                 ? attempted
-                  ? `${errorKeys.length} isian perlu diperbaiki, lihat daftar di atas.`
-                  : `${errorKeys.length} isian masih kosong atau salah. Tekan simpan untuk melihat daftarnya.`
+                  ? `${errorKeys.length} isian perlu diperbaiki.`
+                  : `${errorKeys.length} isian wajib masih kosong atau salah.`
                 : unchanged
                   ? "Surat sudah tersimpan di peramban ini."
                   : "Semua isian wajib sudah terisi."}
             </p>
+            {errorKeys.length > 0 ? (
+              <button type="button" className="reason-link" onClick={() => focusField(errorKeys[0])}>
+                Ke isian pertama
+              </button>
+            ) : null}
           </div>
         </div>
 
