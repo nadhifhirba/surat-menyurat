@@ -190,33 +190,22 @@ main {
 .wordmark {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  color: var(--ink);
 }
 
-.wm {
-  display: inline-flex;
-  align-items: baseline;
+.wordmark-mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
-.wm__o {
-  position: relative;
-  display: inline-block;
-}
-
-.wm__dot {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  width: 0.27em;
-  height: 0.27em;
-  border-radius: 50%;
-  background: var(--stamp);
-  transform: translate(-50%, -50%);
+.wordmark-word {
+  display: block;
+  height: 26px;
+  width: auto;
 }
 
 .nav {
@@ -1619,8 +1608,13 @@ main {
     gap: 8px;
   }
 
-  .wordmark {
-    font-size: 1.5rem;
+  .wordmark-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .wordmark-word {
+    height: 22px;
   }
 
   .nav__link {

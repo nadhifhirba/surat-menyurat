@@ -1,5 +1,5 @@
 // Bump VERSION whenever icons or the offline page change; they are cached until it moves.
-const VERSION = 'surat-menyurat-v2';
+const VERSION = 'surat-menyurat-v3';
 const SHELL = ['/', '/offline'];
 
 self.addEventListener('install', (event) => {

@@ -8,7 +8,7 @@ import "@fontsource/courier-prime/latin-400.css";
 import "@fontsource/courier-prime/latin-700.css";
 import SiteNav from "@/components/site-nav";
 import StoreHydrator from "@/components/store-hydrator";
-import Wordmark from "@/components/wordmark";
+import { Mark, Wordmark } from "@/components/logo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,7 +38,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <div className="shell">
           <header className="masthead">
             <Link href="/" className="wordmark" aria-label="Amplop, ke beranda">
-              <Wordmark />
+              <Mark className="wordmark-mark" />
+              <Wordmark className="wordmark-word" />
             </Link>
             <SiteNav />
           </header>
