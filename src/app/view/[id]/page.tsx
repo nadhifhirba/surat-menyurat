@@ -178,8 +178,8 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         <h1>Surat tidak ditemukan.</h1>
         <div className="empty">
           <p className="empty__text">
-            Surat ini sudah dihapus atau dibuka di peramban lain. Arsip menyimpan surat di peramban
-            tempat ia dibuat.
+            Surat ini sudah dihapus, atau kamu membukanya di browser lain. Arsip hanya ada di browser
+            tempat surat itu dibuat.
           </p>
           <Link href="/saved" className="btn btn--quiet btn--sm">
             Buka arsip

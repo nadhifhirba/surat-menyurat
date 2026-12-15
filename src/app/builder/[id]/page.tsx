@@ -156,7 +156,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
       <div className="page-head">
         <h1>Buat {template.title}</h1>
         <p className="page-lede">
-          Surat ikut terisi setiap kali Anda mengetik. Isian yang kosong tampil sebagai garis
+          Suratnya langsung terisi selagi kamu mengetik. Yang belum diisi muncul sebagai garis
           putus-putus.
         </p>
         <div className="page-tools">
@@ -291,10 +291,10 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
               {errorKeys.length > 0
                 ? attempted
                   ? `${errorKeys.length} isian perlu diperbaiki.`
-                  : `${errorKeys.length} isian wajib masih kosong atau salah.`
+                  : `${errorKeys.length} isian wajib masih kosong atau keliru.`
                 : unchanged
-                  ? "Surat sudah tersimpan di peramban ini."
-                  : "Semua isian wajib sudah terisi."}
+                  ? "Surat sudah tersimpan di browser ini."
+                  : "Isian wajib sudah lengkap."}
             </p>
             {errorKeys.length > 0 ? (
               <button type="button" className="reason-link" onClick={() => focusField(errorKeys[0])}>

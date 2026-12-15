@@ -8,7 +8,7 @@ import "@fontsource/courier-prime/latin-400.css";
 import "@fontsource/courier-prime/latin-700.css";
 import SiteNav from "@/components/site-nav";
 import StoreHydrator from "@/components/store-hydrator";
-import { Mark, Wordmark } from "@/components/logo";
+import { Lockup } from "@/components/logo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: { default: 'Blangko · Amplop', template: '%s · Amplop' },
   description:
-    "Delapan blangko surat resmi Indonesia. Isi kolomnya, lihat suratnya keluar dari amplop, lalu ekspor PDF atau simpan ke arsip.",
+    "Delapan blangko surat resmi Indonesia. Isi kolomnya, lihat suratnya keluar dari amplop, lalu unduh PDF atau simpan ke arsip.",
 };
 
 export const viewport: Viewport = {
@@ -38,8 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <div className="shell">
           <header className="masthead">
             <Link href="/" className="wordmark" aria-label="Amplop, ke beranda">
-              <Mark className="wordmark-mark" />
-              <Wordmark className="wordmark-word" />
+              <Lockup className="wordmark-lockup" />
             </Link>
             <SiteNav />
           </header>

@@ -58,8 +58,8 @@ export default function SavedPage() {
       <div className="page-head">
         <h1>Arsip surat</h1>
         <p className="page-lede">
-          Setiap surat yang disimpan tetap dalam amplopnya, bertanda Tersimpan atau Sudah diekspor.
-          Data hanya ada di peramban ini.
+          Surat yang kamu simpan ada di sini, masing-masing dalam amplopnya, bertanda Tersimpan atau
+          Sudah diekspor. Semuanya hanya ada di browser ini.
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export default function SavedPage() {
         <div className="empty">
           <p className="empty__title">Arsip masih kosong.</p>
           <p className="empty__text">
-            Surat yang Anda simpan akan muncul di sini, lengkap dengan nomor dan tanggalnya.
+            Begitu kamu menyimpan surat, ia muncul di sini lengkap dengan nomor dan tanggalnya.
           </p>
           <Link href="/" className="btn btn--primary">
             Isi blangko pertama

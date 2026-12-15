@@ -195,16 +195,9 @@ main {
   color: var(--ink);
 }
 
-.wordmark-mark {
+.wordmark-lockup {
   display: block;
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
-.wordmark-word {
-  display: block;
-  height: 26px;
+  height: 34px;
   width: auto;
 }
 
@@ -1652,13 +1645,8 @@ main {
     gap: 8px;
   }
 
-  .wordmark-mark {
-    width: 28px;
-    height: 28px;
-  }
-
-  .wordmark-word {
-    height: 22px;
+  .wordmark-lockup {
+    height: 29px;
   }
 
   .nav__link {

@@ -63,7 +63,7 @@ export default function HomePage() {
         <h1 className="rise">Surat resmi, tinggal diisi.</h1>
         <p className="home__note rise">
           Pilih satu dari {templates.length}
-          {NBSP}blangko. Tanpa akun, data tinggal di peramban{NBSP}ini.
+          {NBSP}blangko. Tanpa akun. Semua surat tersimpan di browser ini{NBSP}saja.
         </p>
       </header>
 

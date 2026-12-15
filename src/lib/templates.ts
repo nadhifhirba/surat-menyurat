@@ -44,7 +44,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-pernyataan",
     title: "Surat Pernyataan",
-    description: "Pernyataan benar atas data, komitmen, atau kesanggupan Anda.",
+    description: "Menyatakan data kamu benar, atau kamu sanggup menjalankan sesuatu.",
     icon: "FileText",
     kode: "SP",
     tone: "keterangan",
@@ -64,7 +64,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-keterangan-kerja",
     title: "Surat Keterangan Kerja",
-    description: "Keterangan resmi perusahaan soal jabatan dan masa kerja.",
+    description: "Dari perusahaan, menerangkan jabatan dan lama bekerja seseorang.",
     icon: "Briefcase",
     kode: "SKK",
     tone: "keterangan",
@@ -87,7 +87,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-pengunduran-diri",
     title: "Surat Pengunduran Diri",
-    description: "Pengunduran diri dari jabatan, dengan tanggal efektif dan alasan.",
+    description: "Berhenti kerja dengan sopan, lengkap dengan tanggal terakhir dan alasannya.",
     icon: "FilePenLine",
     kode: "SPD",
     tone: "keterangan",
@@ -107,7 +107,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-permohonan",
     title: "Surat Permohonan",
-    description: "Permohonan izin, bantuan, atau fasilitas ke instansi.",
+    description: "Minta izin, bantuan, atau fasilitas ke kantor atau instansi.",
     icon: "NotebookPen",
     kode: "SPM",
     tone: "permohonan",
@@ -127,7 +127,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-perjanjian-sewa",
     title: "Surat Perjanjian Sewa",
-    description: "Sewa rumah, ruko, atau kendaraan dengan ketentuan lengkap.",
+    description: "Sewa rumah, ruko, atau kendaraan, dengan aturan yang disepakati kedua pihak.",
     icon: "FileSignature",
     kode: "SPS",
     tone: "ikatan",
@@ -152,7 +152,7 @@ export const templates: TemplateDefinition[] = [
   {
     id: "surat-lamaran-kerja",
     title: "Surat Lamaran Kerja",
-    description: "Lamaran kerja dengan data diri, posisi, dan daftar lampiran.",
+    description: "Melamar kerja, dengan data diri, posisi yang dituju, dan daftar lampiran.",
     icon: "Mail",
     kode: "SLK",
     tone: "keterangan",
@@ -220,4 +220,4 @@ export function needsMeterai(id: string) {
 }
 
 export const meteraiNote =
-  "Surat ini biasanya perlu meterai saat ditandatangani. Blangko hanya membantu menulis dan bukan nasihat hukum.";
+  "Surat ini biasanya perlu meterai waktu ditandatangani. Amplop cuma membantu menulis, bukan memberi nasihat hukum.";
