@@ -8,7 +8,7 @@ const WORD = "M691 -155Q707 -114 722.0 -87.0Q737 -60 765 -60Q775 -60 777.5 -56.5
 function Art() {
   return (
     <>
-      <svg x="0" y="0" width="64" height="64" viewBox="0 0 64 64" overflow="hidden"><rect width="64" height="64" fill="#ffffff"/><path d="M-6 0h12l-64 64h-12z" fill="#c1272d"/><path d="M18 0h12l-64 64h-12z" fill="#111111"/><path d="M42 0h12l-64 64h-12z" fill="#c1272d"/><path d="M66 0h12l-64 64h-12z" fill="#111111"/><path d="M90 0h12l-64 64h-12z" fill="#c1272d"/><path d="M114 0h12l-64 64h-12z" fill="#111111"/><path d="M138 0h12l-64 64h-12z" fill="#c1272d"/></svg><rect x="8" y="15" width="48" height="34" fill="#f3e8cf"/><path d="M8 17.5 32 36 56 17.5" fill="none" stroke="#111111" strokeWidth="6"/>
+      <rect width="64" height="64" fill="#ffffff"/><path d="M0 0h20L0 20z" fill="#c1272d"/><path d="M20 0h14L0 34V20z" fill="#111111"/><path d="M64 64H44l20-20z" fill="#c1272d"/><path d="M44 64H30l34-34v14z" fill="#111111"/><rect x="8" y="16" width="48" height="32" fill="#f3e8cf"/><path d="M8 19.15 32 35.2 56 19.15" fill="none" stroke="#111111" strokeWidth="7"/>
     </>
   );
 }

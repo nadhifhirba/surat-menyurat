@@ -276,11 +276,12 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
           <div className="blangko__actions">
             <button
               type="button"
-              className="btn btn--primary"
+              className={errorKeys.length > 0 ? "btn btn--quiet" : "btn btn--primary"}
               onClick={handleSave}
               aria-describedby="save-reason"
             >
               {persisted ? "Perbarui surat" : "Simpan surat"}
+              {errorKeys.length > 0 ? <span>, {errorKeys.length} isian kurang</span> : null}
             </button>
             {persisted ? (
               <Link className="btn btn--quiet" href={`/view/${persisted.id}`}>

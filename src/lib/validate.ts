@@ -43,7 +43,8 @@ export function validateField(
   if (raw.length > limit) return `Terlalu panjang. Maksimal ${limit} karakter.`;
 
   if (isNikField(field)) {
-    if (!/^\d{16}$/.test(raw)) return "NIK harus 16 angka, tanpa spasi atau tanda baca.";
+    if (/\D/.test(raw)) return "NIK hanya berisi angka, tanpa spasi atau tanda baca.";
+    if (raw.length !== 16) return `NIK harus 16 angka, kamu isi ${raw.length}.`;
   }
   if (/email/.test(field.key) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
     return "Alamat email belum benar. Contoh: nama@contoh.id.";
