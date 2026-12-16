@@ -280,8 +280,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
               onClick={handleSave}
               aria-describedby="save-reason"
             >
-              {persisted ? "Perbarui surat" : "Simpan surat"}
-              {errorKeys.length > 0 ? <span>, {errorKeys.length} isian kurang</span> : null}
+              {`${persisted ? "Perbarui surat" : "Simpan surat"}${errorKeys.length > 0 ? `, ${errorKeys.length} isian kurang` : ""}`}
             </button>
             {persisted ? (
               <Link className="btn btn--quiet" href={`/view/${persisted.id}`}>
@@ -311,18 +310,6 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
           </Envelope>
         </aside>
 
-        <div className="peek">
-          <button
-            type="button"
-            className="btn btn--quiet"
-            onClick={() => {
-              setActiveTab(activeTab === "form" ? "preview" : "form");
-              window.scrollTo({ top: 0 });
-            }}
-          >
-            {activeTab === "form" ? "Lihat surat" : "Kembali ke isian"}
-          </button>
-        </div>
       </div>
     </div>
   );

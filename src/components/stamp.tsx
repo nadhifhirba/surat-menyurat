@@ -33,11 +33,15 @@ export function PostStamp({ kode, date }: { kode: string; date: string }) {
 }
 
 export function Postmark({ date, city = "Surabaya" }: { date: string; city?: string }) {
+  const cut = date.lastIndexOf(" ");
+  const year = /^\d{4}$/.test(date.slice(cut + 1)) ? date.slice(cut + 1) : "";
+  const dayMonth = year ? date.slice(0, cut) : date;
   return (
     <span className="postmark" aria-hidden="true">
-      <span>{city}</span>
+      <span className="postmark__line">{city}</span>
       <span className="postmark__rule" />
-      <span>{date}</span>
+      <span className="postmark__line">{dayMonth}</span>
+      {year ? <span className="postmark__line">{year}</span> : null}
     </span>
   );
 }
