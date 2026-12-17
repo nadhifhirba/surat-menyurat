@@ -20,7 +20,8 @@ export default function SiteNav() {
   return (
     <nav aria-label="Navigasi utama" className="nav">
       {items.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+        const active =
+          item.href === "/" ? pathname === "/" || pathname.startsWith("/builder") : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}

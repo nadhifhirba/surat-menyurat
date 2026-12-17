@@ -8,7 +8,7 @@ const WORD = "M691 -155Q707 -114 722.0 -87.0Q737 -60 765 -60Q775 -60 777.5 -56.5
 function Art() {
   return (
     <>
-      <rect width="64" height="64" fill="#ffffff"/><path d="M0 0h26L0 26z" fill="#c1272d"/><path d="M64 64H38l26-26z" fill="#111111"/><rect x="8" y="16" width="48" height="32" fill="#f3e8cf"/><path d="M8 19.15 32 35.2 56 19.15" fill="none" stroke="#111111" strokeWidth="7"/>
+      <rect width="64" height="64" fill="#f3e8cf"/><path d="M0 0h22L0 22z" fill="#c1272d"/><path d="M64 64H42l22-22z" fill="#111111"/><path d="M0 .2 32 26.2 64 .2v11.6L32 37.8 0 11.8z" fill="#111111"/>
     </>
   );
 }

@@ -4,13 +4,14 @@ import { PostStamp, Postmark, StateStamp, todayParts, type LetterState } from ".
 type EnvelopeProps = {
   kode: string;
   to: string;
+  toField?: string | null;
   city?: string;
   date?: Date;
   state: LetterState;
   children: ReactNode;
 };
 
-export default function Envelope({ kode, to, city, date, state, children }: EnvelopeProps) {
+export default function Envelope({ kode, to, toField, city, date, state, children }: EnvelopeProps) {
   const today = todayParts(date);
   const place = city ?? "";
   const filled = to !== "…";
@@ -19,13 +20,20 @@ export default function Envelope({ kode, to, city, date, state, children }: Enve
       <div className="env__flap" aria-hidden="true" />
       <div className="env__face">
         <div className="env__address">
-          <p className="env__label">Kepada</p>
-          {filled ? (
-            <p className="env__to">{to}</p>
-          ) : (
-            <p className="env__to">
-              <span className="blank blank--long" role="img" aria-label="penerima belum diisi" />
-            </p>
+          {toField === null ? null : (
+            <>
+              <p className="env__label">Kepada</p>
+              {filled ? (
+                <p className="env__to">{to}</p>
+              ) : (
+                <>
+                  <p className="env__to">
+                    <span className="blank blank--long" role="img" aria-label={`${toField ?? "penerima"} belum diisi`} />
+                  </p>
+                  {toField ? <p className="env__src">Terisi dari {toField}</p> : null}
+                </>
+              )}
+            </>
           )}
           {place ? <p className="env__city">{place}</p> : null}
         </div>

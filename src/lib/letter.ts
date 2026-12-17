@@ -33,7 +33,7 @@ export function cleanText(value: string | undefined) {
 export function formatDate(dateString?: string) {
   if (!dateString || !isIsoDate(dateString)) return "…";
   const [year, month, day] = dateString.split("-").map(Number);
-  return `${day} ${monthNames[month - 1]} ${year}`;
+  return `${day}\u00a0${monthNames[month - 1]}\u00a0${year}`;
 }
 
 export function formatDateLine(place: string, dateString?: string) {
@@ -55,9 +55,18 @@ export function dateRange(start?: string, end?: string) {
   return { from, to: valid ? formatDate(end) : "…" };
 }
 
+const recipientOrder = [/tujuan/i, /penerima/i, /instansi|perusahaan/i, /pimpinan/i];
+
+export function recipientField(template: TemplateDefinition | null) {
+  for (const pattern of recipientOrder) {
+    const field = template?.fields.find((item) => pattern.test(item.label));
+    if (field) return field.label;
+  }
+  return null;
+}
+
 export function recipientOf(template: TemplateDefinition | null, fields: Record<string, string>) {
-  const order = [/tujuan/i, /penerima/i, /instansi|perusahaan/i, /pimpinan/i];
-  for (const pattern of order) {
+  for (const pattern of recipientOrder) {
     const field = template?.fields.find((item) => pattern.test(item.label));
     const text = field ? cleanText(fields[field.key]) : "";
     if (text) return text;

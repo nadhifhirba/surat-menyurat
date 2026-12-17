@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useEffect, useMemo, useRef, useState } from "react";
-import { buildLetterModel, generateLetterNumber, recipientOf } from "@/lib/letter";
+import { buildLetterModel, generateLetterNumber, recipientField, recipientOf } from "@/lib/letter";
 import { useDocumentStore, useStoreReady } from "@/lib/store";
 import { getTemplateById, isTemplateId, meteraiNote, needsMeterai } from "@/lib/templates";
 import { isNikField, isoToday, validateField } from "@/lib/validate";
@@ -146,8 +146,10 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const hintFor = (key: string, label: string) => {
+  const hintFor = (key: string, label: string, example?: string) => {
     if (/^nik/.test(key) || /^NIK/.test(label)) return "16 digit angka, tanpa spasi.";
+    if (key === "tempat") return `Kota tempat surat dibuat, misal ${example ?? "Jakarta"}.`;
+    if (example) return `Misal ${example}.`;
     return null;
   };
 
@@ -202,7 +204,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                 attempted || touched[field.key] || (fields[field.key] ?? "").length > 0
                   ? errors[field.key]
                   : undefined;
-              const hint = hintFor(field.key, field.label);
+              const hint = hintFor(field.key, field.label, field.type === "text" ? field.placeholder : undefined);
               const common = {
                 id: `f-${field.key}`,
                 "aria-required": field.required || undefined,
@@ -251,7 +253,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
                             ? field.required
                               ? `Contoh ${generateLetterNumber(template, {})}`
                               : `Kosongkan untuk nomor otomatis ${generateLetterNumber(template, fields)}`
-                            : field.placeholder
+                            : undefined
                         }
                         onChange={(event) => handleChange(field.key, event.target.value)}
                         autoComplete="off"
@@ -305,7 +307,7 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
         </div>
 
         <aside className={activeTab === "preview" ? "preview" : "preview tab-hidden"} aria-label="Pratinjau surat">
-          <Envelope kode={template.kode} to={recipientOf(template, previewFields)} city={previewFields.tempat?.trim()} date={letterDate(previewFields.tanggal)} state={letterState}>
+          <Envelope kode={template.kode} to={recipientOf(template, previewFields)} toField={recipientField(template)} city={previewFields.tempat?.trim()} date={letterDate(previewFields.tanggal)} state={letterState}>
             <LetterSheet template={template} model={model} fields={previewFields} />
           </Envelope>
         </aside>

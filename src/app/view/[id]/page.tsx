@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { jsPDF } from "jspdf";
-import { buildLetterModel, cleanText, formatDateLine, recipientOf } from "@/lib/letter";
+import { buildLetterModel, cleanText, formatDateLine, recipientField, recipientOf } from "@/lib/letter";
 import { useDocumentStore, useStoreReady } from "@/lib/store";
 import { getTemplateById, needsMeterai } from "@/lib/templates";
 import { handoverSteps } from "@/lib/handover";
@@ -225,6 +225,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
       <Envelope
         kode={template?.kode ?? "SM"}
         to={recipientOf(template, document.fields)}
+        toField={recipientField(template)}
         city={document.fields.tempat?.trim()}
         date={new Date(document.exportedAt ?? document.createdAt)}
         state={document.exportedAt ? "diekspor" : "tersimpan"}

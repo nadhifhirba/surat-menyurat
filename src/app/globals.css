@@ -644,7 +644,7 @@ main {
 .field__label {
   display: flex;
   align-self: end;
-  align-items: baseline;
+  align-items: last baseline;
   justify-content: space-between;
   gap: 8px;
   font-size: var(--fs-label);
@@ -788,6 +788,11 @@ main {
 
 .env__to--blank {
   color: var(--ink-3);
+}
+
+.env__src {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
 }
 
 .env__city {
