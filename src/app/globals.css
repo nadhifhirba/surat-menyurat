@@ -688,13 +688,16 @@ main {
   min-height: 112px;
   resize: vertical;
   line-height: var(--rule-gap);
-  background-image: linear-gradient(
-    transparent calc(var(--rule-gap) - 1px),
-    var(--rule-soft) calc(var(--rule-gap) - 1px)
-  );
-  background-size: 100% var(--rule-gap);
-  background-origin: content-box;
-  background-attachment: local;
+  background-image:
+    linear-gradient(
+      transparent calc(var(--rule-gap) - 1px),
+      var(--rule-soft) calc(var(--rule-gap) - 1px)
+    ),
+    linear-gradient(var(--paper), var(--paper));
+  background-size: 100% var(--rule-gap), auto;
+  background-origin: content-box, border-box;
+  background-clip: content-box, border-box;
+  background-attachment: local, scroll;
 }
 
 .blangko__actions {
@@ -968,6 +971,7 @@ main {
 
 .sheet__sign[data-pair="yes"] {
   flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
 }
