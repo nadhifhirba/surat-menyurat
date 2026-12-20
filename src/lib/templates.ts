@@ -220,4 +220,4 @@ export function needsMeterai(id: string) {
 }
 
 export const meteraiNote =
-  "Surat ini biasanya perlu meterai waktu ditandatangani. Amplop cuma membantu menulis, bukan memberi nasihat hukum.";
+  "Surat ini biasanya perlu Meterai Rp\u00a010.000 waktu ditandatangani. Amplop cuma membantu menulis, bukan memberi nasihat hukum.";

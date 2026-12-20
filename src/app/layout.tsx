@@ -13,7 +13,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Amplop', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: { default: 'Blangko · Amplop', template: '%s · Amplop' },
   description:
     "Delapan blangko surat resmi Indonesia. Isi kolomnya, lihat suratnya keluar dari amplop, lalu unduh PDF atau simpan ke arsip.",

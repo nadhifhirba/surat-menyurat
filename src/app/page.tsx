@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PostStamp, todayParts } from "@/components/stamp";
-import { generateLetterNumber } from "@/lib/letter";
+import { buildLetterModel, generateLetterNumber } from "@/lib/letter";
 import {
   meteraiNote,
   needsMeterai,
@@ -15,6 +15,7 @@ import {
 const NBSP = "\u00a0";
 
 function MiniLetter({ template, stampDate }: { template: TemplateDefinition; stampDate: string }) {
+  const opening = buildLetterModel(template, {}).paragraphs[0] ?? template.description;
   return (
     <div className="mini" aria-hidden="true">
       <div className="mini__stamp">
@@ -23,12 +24,7 @@ function MiniLetter({ template, stampDate }: { template: TemplateDefinition; sta
       <p className="mini__no fig">{generateLetterNumber(template, {})}</p>
       <p className="mini__title">{template.title}</p>
       <span className="mini__rule" />
-      <span className="mini__line" style={{ width: "88%" }} />
-      <span className="mini__line" style={{ width: "96%" }} />
-      <span className="mini__line" style={{ width: "72%" }} />
-      <span className="mini__gap" />
-      <span className="mini__line" style={{ width: "92%" }} />
-      <span className="mini__line" style={{ width: "64%" }} />
+      <p className="mini__text">{opening}</p>
       <span className="mini__sign" />
     </div>
   );
@@ -38,6 +34,7 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState(templates[0].id);
   const [stampDate, setStampDate] = useState("");
+  const [fieldsOpen, setFieldsOpen] = useState(false);
 
   useEffect(() => setStampDate(todayParts().short), []);
 
@@ -109,7 +106,10 @@ export default function HomePage() {
                       className="folder__toggle"
                       aria-expanded={open}
                       aria-controls={`panel-${template.id}`}
-                      onClick={() => setOpenId(open ? "" : template.id)}
+                      onClick={() => {
+                        setOpenId(open ? "" : template.id);
+                        setFieldsOpen(false);
+                      }}
                     >
                       <span className="folder__title">{template.title}</span>
                       <span className="folder__sum">{template.description}</span>
@@ -135,6 +135,18 @@ export default function HomePage() {
                   <div className="folder__panel" id={`panel-${template.id}`}>
                     <div className="folder__lead">
                       <p className="folder__lede">Isian yang diminta</p>
+                      <button
+                        type="button"
+                        className="folder__more"
+                        aria-expanded={fieldsOpen}
+                        aria-controls={`fields-${template.id}`}
+                        onClick={() => setFieldsOpen((value) => !value)}
+                      >
+                        {fieldsOpen ? "Tutup" : "Lihat"} {template.fields.length}
+                        {NBSP}isian
+                        <span className="folder__more-chev" aria-hidden="true" />
+                      </button>
+                      <div className="folder__list" id={`fields-${template.id}`} data-folded={!fieldsOpen}>
                       <p className="folder__legend">
                         <span className="req" aria-hidden="true">*</span> wajib diisi, sisanya boleh kosong
                       </p>
@@ -150,6 +162,7 @@ export default function HomePage() {
                           </li>
                         ))}
                       </ul>
+                      </div>
                       {needsMeterai(template.id) ? (
                         <p className="folder__note">{meteraiNote}</p>
                       ) : null}
