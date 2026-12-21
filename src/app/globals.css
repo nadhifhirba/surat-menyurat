@@ -2204,7 +2204,7 @@ body {
 .mini__text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   overflow: hidden;
   font-size: 0.75rem;
   line-height: 1.5;

@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             {children}
           </main>
           <footer className="colophon">
-            <p>Amplop, Surabaya. Blangko surat resmi untuk keperluan sehari-hari.</p>
+            <p>Amplop, Surabaya. Blangko surat resmi untuk keperluan sehari-hari. Data hanya di browser ini.</p>
           </footer>
         </div>
       </body>

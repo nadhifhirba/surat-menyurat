@@ -14,8 +14,10 @@ import {
 
 const NBSP = "\u00a0";
 
+const optionalCount = (template: TemplateDefinition) => template.fields.filter((field) => !field.required).length;
+
 function MiniLetter({ template, stampDate }: { template: TemplateDefinition; stampDate: string }) {
-  const opening = buildLetterModel(template, {}).paragraphs[0] ?? template.description;
+  const opening = buildLetterModel(template, {}).paragraphs.slice(0, 2).join(" ") || template.description;
   return (
     <div className="mini" aria-hidden="true">
       <div className="mini__stamp">
@@ -89,7 +91,7 @@ export default function HomePage() {
           ) : null}
         </div>
         <p className="finder__count fig" role="status" aria-live="polite">
-          {filtering ? `${filtered.length} dari${NBSP}${templates.length}${NBSP}blangko` : ""}
+          {filtering ? `${filtered.length}${NBSP}blangko cocok` : ""}
         </p>
       </div>
 
@@ -148,7 +150,8 @@ export default function HomePage() {
                       </button>
                       <div className="folder__list" id={`fields-${template.id}`} data-folded={!fieldsOpen}>
                       <p className="folder__legend">
-                        <span className="req" aria-hidden="true">*</span> wajib diisi, sisanya boleh kosong
+                        <span className="req" aria-hidden="true">*</span> wajib diisi
+                        {optionalCount(template) > 0 ? `, ${optionalCount(template)}${NBSP}isian boleh kosong` : ""}
                       </p>
                       <ul className="folder__fields">
                         {template.fields.map((field) => (
