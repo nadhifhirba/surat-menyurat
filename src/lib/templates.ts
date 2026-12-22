@@ -211,7 +211,11 @@ const keepUpper = new Set(["NIK", "HP"]);
 export function plainLabel(label: string) {
   return label
     .split(" ")
-    .map((word) => (keepUpper.has(word) ? word : word.toLowerCase()))
+    .map((word, index) => {
+      if (keepUpper.has(word)) return word;
+      const lower = word.toLowerCase();
+      return index === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
+    })
     .join(" ");
 }
 

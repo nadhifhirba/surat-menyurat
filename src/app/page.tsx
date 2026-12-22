@@ -17,7 +17,7 @@ const NBSP = "\u00a0";
 const optionalCount = (template: TemplateDefinition) => template.fields.filter((field) => !field.required).length;
 
 function MiniLetter({ template, stampDate }: { template: TemplateDefinition; stampDate: string }) {
-  const opening = buildLetterModel(template, {}).paragraphs.slice(0, 2).join(" ") || template.description;
+  const opening = buildLetterModel(template, {}).paragraphs.slice(0, 3).join(" ") || template.description;
   return (
     <div className="mini" aria-hidden="true">
       <div className="mini__stamp">
@@ -90,7 +90,7 @@ export default function HomePage() {
             </button>
           ) : null}
         </div>
-        <p className="finder__count fig" role="status" aria-live="polite">
+        <p className="finder__count" role="status" aria-live="polite">
           {filtering ? `${filtered.length}${NBSP}blangko cocok` : ""}
         </p>
       </div>

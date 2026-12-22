@@ -461,8 +461,12 @@ main {
 }
 
 .search:focus-within {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+
+.search__input:focus-visible {
+  outline: none;
 }
 
 .search__icon {
@@ -1183,7 +1187,9 @@ main {
 
 .finder__count {
   min-height: 1.4em;
-  font-size: var(--fs-small);
+  margin-top: 8px;
+  font-size: var(--fs-label);
+  color: var(--ink-2);
 }
 
 .drawer {
