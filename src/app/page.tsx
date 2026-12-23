@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type React from "react";
 import { PostStamp, todayParts } from "@/components/stamp";
 import { buildLetterModel, generateLetterNumber } from "@/lib/letter";
 import {
@@ -118,7 +119,7 @@ export default function HomePage() {
                       <span className="folder__chev" aria-hidden="true" />
                     </button>
                   </h2>
-                  <span className="folder__count fig">
+                  <span className="folder__count">
                     {template.fields.length}
                     {NBSP}isian
                   </span>
@@ -149,15 +150,25 @@ export default function HomePage() {
                         <span className="folder__more-chev" aria-hidden="true" />
                       </button>
                       <div className="folder__list" id={`fields-${template.id}`} data-folded={!fieldsOpen}>
-                      <p className="folder__legend">
-                        <span className="req" aria-hidden="true">*</span> wajib diisi
-                        {optionalCount(template) > 0 ? `, ${optionalCount(template)}${NBSP}isian boleh kosong` : ""}
-                      </p>
-                      <ul className="folder__fields">
+                      {optionalCount(template) > 0 ? (
+                        <p className="folder__legend">
+                          <span className="req" aria-hidden="true">*</span> wajib diisi, {optionalCount(template)}
+                          {NBSP}isian boleh kosong
+                        </p>
+                      ) : (
+                        <p className="folder__legend">
+                          Semua {template.fields.length}
+                          {NBSP}isian wajib diisi
+                        </p>
+                      )}
+                      <ul
+                        className="folder__fields"
+                        style={{ "--rows": Math.ceil(template.fields.length / 2) } as React.CSSProperties}
+                      >
                         {template.fields.map((field) => (
                           <li key={field.key}>
                             {plainLabel(field.label)}
-                            {field.required ? (
+                            {optionalCount(template) === 0 ? null : field.required ? (
                               <span className="req" aria-label="wajib">*</span>
                             ) : (
                               <span className="opt">opsional</span>
@@ -166,12 +177,12 @@ export default function HomePage() {
                         ))}
                       </ul>
                       </div>
-                      {needsMeterai(template.id) ? (
-                        <p className="folder__note">{meteraiNote}</p>
-                      ) : null}
                       <Link className="btn btn--primary btn--lg" href={`/builder/${template.id}`}>
                         Buat {template.title}
                       </Link>
+                      {needsMeterai(template.id) ? (
+                        <p className="folder__note">{meteraiNote}</p>
+                      ) : null}
                     </div>
                     <MiniLetter template={template} stampDate={stampDate} />
                   </div>

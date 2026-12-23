@@ -1280,6 +1280,7 @@ main {
 
 .folder__count {
   font-size: var(--fs-label);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
@@ -1310,6 +1311,8 @@ main {
 .folder__fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 1), auto);
+  grid-auto-flow: column;
   gap: 0 24px;
   width: 100%;
   max-width: 52ch;
@@ -1529,6 +1532,8 @@ main {
 
   .folder__fields {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
 
   .folder__lead .btn {
